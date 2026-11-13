@@ -128,7 +128,10 @@ $(foreach pair,$(ZEN_PROFILE_PAIRS),\
 )
 # bake-format on
 
-INSTALL_TARGETS = gitflow qmk_cli zmk_cli $(ZEN_PROFILE_TASKS)
+INSTALL_TARGETS = gitflow qmk_cli zmk_cli caldir $(ZEN_PROFILE_TASKS)
+.PHONY: calendar
+calendar: caldir
+
 .PHONY: prepare
 prepare: pre_commit
 	pre-commit install

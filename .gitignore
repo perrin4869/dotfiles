@@ -98,6 +98,13 @@ vendor/pi-*-linux-*.tar.gz
 
 vendor/rtk
 vendor/rtk-*-unknown-linux-*.tar.gz
+vendor/rtk
+vendor/rtk-*-unknown-linux-*.tar.gz
+vendor/oama
+vendor/oama-*-Linux-*.tar.gz
+
+# stow links ~/.config/neomutt into the repo, and each machine's accounts stay local
+home/.config/neomutt/accounts/
 
 vendor/coursier
 vendor/metals

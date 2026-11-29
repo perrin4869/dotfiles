@@ -31,7 +31,8 @@
     "allowRead": [
       ".",
       "~/.local/bin/*",
-      "~/.local/share/pipx/venvs/pre-commit",
+      "~/.local/share/pipx",
+      "~/.local/lib",
       "~/.config/git",
       "~/.config/rtk",
       "~/.cache",

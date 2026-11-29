@@ -124,7 +124,7 @@ test-stylua:
 # .emmyrc.check.json lists the library that lazydev provides per file in the editor; with HOME set to
 # the repo's home, Neovim reports this checkout's pack dir rather than the installed one
 test-lua-types: $(emmylua_check_target)
-	@eval "$$(unset XDG_DATA_HOME && HOME=$(CURDIR)/home nvim -l $(UTILS)/lua_check_paths.lua)" && \
+	@eval "$$($(NVIM) -l $(UTILS)/lua_check_paths.lua)" && \
 		$(emmylua_check_target) home/.config/nvim -c .emmyrc.check.json --severity warn --warnings-as-errors \
 		&& echo "$(PASS) emmylua_check finds no type problems"
 

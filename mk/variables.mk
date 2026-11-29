@@ -6,6 +6,11 @@ XDG_DATA_HOME ?= ${PREFIX}/share
 XDG_STATE_HOME ?= ${PREFIX}/state
 XDG_CONFIG_HOME ?= ${HOME}/.config
 
+# nvim against this checkout home, not the stowed one: the XDG vars would shadow HOME, NVIM_NOEXRC skips the
+# untrusted .nvim.lua, and HOME stays relative - an absolute HOME made the build luarocks fail with
+# "Could not find Lua 5.4 in PATH"
+NVIM = env -u XDG_CONFIG_HOME -u XDG_DATA_HOME HOME=home NVIM_NOEXRC=1 nvim
+
 PYTHON_SITE_PACKAGES := $(shell $(PYTHON) -m site --user-site)
 ifeq ($(shell command -v pipx >/dev/null 2>&1 && echo yes || echo no),yes)
 	# pipx --value shorthand changed from -v -> -V somewhere between 1.3.1 and 1.5.0

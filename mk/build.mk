@@ -7,9 +7,8 @@ $(eval $1_target = $(MASON_ROOT)/bin/$(shell yq ".bin|to_entries[0].key" < $($1_
 # https://www.gnu.org/software/make/manual/make.html#Prerequisite-Types
 $($1_target): $($1_package_yaml) | dirs
 	$(call require,nvim)
-	@# XDG_CONFIG_HOME may be set and take precedence over HOME
 	@# avoid needing telescope-fzf-native built by disabling telescope
-	( unset XDG_CONFIG_HOME && HOME=home NVIM_NOEXRC=1 DEFER_DISABLE_TELESCOPE=true nvim --headless -c "MasonInstall $1" -c q )
+	DEFER_DISABLE_TELESCOPE=true $(NVIM) --headless -c "MasonInstall $1" -c q
 	$(if $(findstring true,$2),touch $$@,)
 $1: $($1_target)
 endef
@@ -334,10 +333,9 @@ helptags-deps = $(addsuffix /*.txt, $(helptags-paths))
 helptags_target = $(addsuffix /tags, $(helptags-paths))
 $(helptags_target)&: $(helptags-deps) $(telescope-fzf-native)
 	$(call require,nvim)
-	@# XDG_CONFIG_HOME may be set and take precedence over HOME
-	( unset XDG_CONFIG_HOME && HOME=home nvim --headless \
+	$(NVIM) --headless \
 			-c "set runtimepath+=$(NVIM_DATA_DIRECTORY)/site/pack/default/opt/*" \
-			-c "helptags ALL" -c q )
+			-c "helptags ALL" -c q
 helptags: $(helptags_target)
 
 .PHONY: treesitter
@@ -353,13 +351,12 @@ $(treesitter_target) &: $(TREESITTER_ROOT)/lua/nvim-treesitter/parsers.lua $(tel
 	$(call require,nvim)
 	@# https://github.com/nvim-treesitter/nvim-treesitter/issues/2533
 	@# rm -f $(treesitter-targets)
-	@# XDG_CONFIG_HOME may be set and take precedence over HOME
 	@# mason is loaded on UIEnter, which never fires headless; force it so tree-sitter is on PATH
-	( unset XDG_CONFIG_HOME && HOME=home nvim --headless \
+	$(NVIM) --headless \
 			 -c "lua require('yall').ensure('mason')" \
 			 -c "$(call treesitter_run,install)" \
 			 -c "$(call treesitter_run,update)" \
-			 -c q )
+			 -c q
 	@touch $(treesitter_target)
 treesitter: $(treesitter_target)
 

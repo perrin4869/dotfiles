@@ -23,6 +23,10 @@ endef
 test-build: $(TARGETS)
 	$(call test_targets,$^)
 
+.PHONY: test-make
+test-make:
+	@$(MAKE) --dry-run --no-print-directory >/dev/null && echo "$(PASS) makefiles parse cleanly"
+
 .PHONY: test-install-targets
 test-install-targets: $(INSTALL_TARGETS)
 	$(call test_targets,$^)
@@ -136,6 +140,7 @@ test-pi:
 .PHONY: test
 test: \
 	check-submodule-mismatch \
+	test-make \
 	test-dirs \
 	test-install-targets \
 	test-ibus-config \

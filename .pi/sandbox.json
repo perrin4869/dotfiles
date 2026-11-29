@@ -11,6 +11,9 @@
       "./home/.vim/undo",
       "./home/.vim/backup",
       "./home/.local/share/nvim/undo"
+    ],
+    "allowRead": [
+      "~/.local/share/nvim/mason"
     ]
   }
 }

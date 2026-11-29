@@ -6,6 +6,10 @@ XDG_DATA_HOME ?= ${PREFIX}/share
 XDG_STATE_HOME ?= ${PREFIX}/state
 XDG_CONFIG_HOME ?= ${HOME}/.config
 
+# the nvim the tests run: HOME moves stdpath into this checkout rather than the stowed config, the XDG vars
+# would take precedence over it, and NVIM_NOEXRC skips the repo's untrusted .nvim.lua
+NVIM = env -u XDG_CONFIG_HOME -u XDG_DATA_HOME HOME=$(CURDIR)/home NVIM_NOEXRC=1 nvim
+
 PYTHON_SITE_PACKAGES := $(shell $(PYTHON) -m site --user-site)
 ifeq ($(shell command -v pipx >/dev/null 2>&1 && echo yes || echo no),yes)
 	# pipx --value shorthand changed from -v -> -V somewhere between 1.3.1 and 1.5.0

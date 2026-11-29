@@ -88,7 +88,7 @@ test-fonts:
 .PHONY: test-neovim
 test-neovim:
 	@# make sure neovim doesn't output errors
-	@err=$$(NVIM_NOEXRC=1 nvim --headless +qa 2>&1); \
+	@err=$$($(NVIM) --headless +qa 2>&1); \
 	if [ -n "$$err" ]; then \
 	    echo "$$err"; exit 1; \
 	else \
@@ -97,7 +97,7 @@ test-neovim:
 
 .PHONY: test-neovim-cmds
 test-neovim-cmds:
-	@NVIM_NOEXRC=1 nvim --headless --cmd 'luafile $(UTILS)/test_nvim_cmds.lua' \
+	@$(NVIM) --headless --cmd 'luafile $(UTILS)/test_nvim_cmds.lua' \
 		&& echo "$(PASS) lazy-loaded commands match their plugins"
 
 # busted and nlua live in ./.luarocks, never installed system-wide; nlua requires Lua 5.1, which is also what luarocks
@@ -124,7 +124,7 @@ test-stylua:
 # .emmyrc.check.json lists the library that lazydev provides per file in the editor; with HOME set to
 # the repo's home, Neovim reports this checkout's pack dir rather than the installed one
 test-lua-types: $(emmylua_check_target)
-	@eval "$$(unset XDG_DATA_HOME && HOME=$(CURDIR)/home nvim -l $(UTILS)/lua_check_paths.lua)" && \
+	@eval "$$($(NVIM) -l $(UTILS)/lua_check_paths.lua)" && \
 		$(emmylua_check_target) home/.config/nvim -c .emmyrc.check.json --severity warn --warnings-as-errors \
 		&& echo "$(PASS) emmylua_check finds no type problems"
 

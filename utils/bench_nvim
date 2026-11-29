@@ -3,7 +3,6 @@
 # Settings
 ITERATIONS=25
 WARMUPS=5
-LOG_FILE="startuptime.log"
 
 echo "⏱️  Measuring Total Neovim Startup"
 echo "Mode: $ITERATIONS runs + $WARMUPS warmups"

@@ -7,7 +7,7 @@ while IFS=' ' read -r screen geometry;
 do
   video="$BACKGROUND_VIDEO_STEM.$screen.mkv"
   [[ -e "$video" ]] && 
-    xwinwrap -ni -s -b -ov -g $geometry -d -- mpv "$video" --no-audio --loop inf -wid WID --no-stop-screensaver;
+    xwinwrap -ni -s -b -ov -g "$geometry" -d -- mpv "$video" --no-audio --loop inf -wid WID --no-stop-screensaver;
 done < <( # requries bash over sh
   xrandr | 
   # normalizes primary screens, which appear in the third column, and filters out invalid dimensions and positions

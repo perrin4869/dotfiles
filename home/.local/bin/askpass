@@ -11,7 +11,7 @@ sudo_context() {
     local -a argv
     mapfile -d '' -t argv < "/proc/$PPID/cmdline" || return 1
 
-    local n=${#argv[@]} i=1 user= text
+    local n=${#argv[@]} i=1 text user=
     # Anything we cannot parse (-s, -l, -e, unknown flags, ...) shows the raw command line
     if parse_sudo_args && ((i < n)); then
         printf -v text '%q ' "${argv[@]:i}"

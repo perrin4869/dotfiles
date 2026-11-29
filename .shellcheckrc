@@ -1,0 +1,4 @@
+# ShellCheck notes accepted for this repo:
+# - SC1091: sourced files under $HOME are not resolvable
+# - SC2016: single-quoted sed/awk expressions are not shell variables
+disable=SC1091,SC2016

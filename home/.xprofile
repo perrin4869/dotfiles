@@ -13,8 +13,8 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 
 log() { printf '[%s] ~/.xprofile: %s\n' "$(date +'%F %T')" "$*"; }
 warn_missing() { log "missing: $*"; }
-run_guarded() { have "$1" && "$@" || warn_missing "$1"; }
-run_bg_guarded() { have "$1" && ( "$@" & ) || warn_missing "$1"; }
+run_guarded() { if have "$1"; then "$@"; else warn_missing "$1"; fi; }
+run_bg_guarded() { if have "$1"; then ( "$@" & ); else warn_missing "$1"; fi; }
 
 export TERMINAL="${TERMINAL:-terminal}"
 export FILE="${FILE:-filemanager}"
@@ -44,7 +44,7 @@ else
 fi
 
 if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
-  have dbus-launch && export $(dbus-launch --exit-with-x11) || warn_missing dbus-launch
+  if have dbus-launch; then eval "$(dbus-launch --sh-syntax --exit-with-x11)"; else warn_missing dbus-launch; fi
 else
   log "dbus session already existing $DBUS_SESSION_BUS_ADDRESS"
 fi
@@ -72,11 +72,12 @@ run_bg_guarded yubikey-touch-detector --notify
 run_bg_guarded yubikey-touch-sound
 run_bg_guarded xscreensaver -no-splash
 run_bg_guarded udiskie --tray
-run_bg_guarded $GEOCLUE2 # required for redshift
+run_bg_guarded "$GEOCLUE2" # required for redshift
 run_bg_guarded redshift-gtk
 run_bg_guarded joystickwake --loglevel debug
 [[ ${IM:-} == "ibus" ]] && run_guarded ibus-daemon -d -r --xim
-[[ ${IM:-} == "fcitx" ]] && run_guarded $FCITX -d -r
+[[ ${IM:-} == "fcitx" ]] && run_guarded "$FCITX" -d -r
+# shellcheck disable=SC2086 # unquoted so the arg is omitted when PICOM_VSYNC is empty
 run_guarded picom -b ${PICOM_VSYNC:-}
 
 # if autorandr-launcher is installed (presumably because udev was not) then daemonize

@@ -29,6 +29,7 @@ yall.on_load('conform', function()
 			json = json,
 			jsonc = json,
 			yaml = yaml,
+			sh = { 'shfmt' },
 			kotlin = { lsp_format = 'never' },
 			['_'] = { 'trim_whitespace', lsp_format = 'prefer' },
 		},

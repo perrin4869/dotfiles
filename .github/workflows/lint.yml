@@ -7,6 +7,14 @@ on:
   pull_request:
 
 jobs:
+  actions:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: actionlint
+        uses: raven-actions/actionlint@v2
+
   lua:
     runs-on: ubuntu-26.04
     steps:

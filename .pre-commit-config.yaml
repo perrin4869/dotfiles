@@ -14,6 +14,10 @@ repos:
         entry: actionlint
         language: system
         files: ^\.github/workflows/.*\.ya?ml$
+      - id: typos
+        name: typos
+        entry: typos
+        language: system
       - id: stylua
         name: stylua
         entry: make test-stylua

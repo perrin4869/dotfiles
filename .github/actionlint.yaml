@@ -1,0 +1,4 @@
+# actionlint 1.7.12's known runner labels predate ubuntu-26.04, which GitHub provides as a hosted image
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

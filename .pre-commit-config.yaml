@@ -9,6 +9,11 @@ repos:
         entry: luacheck
         language: system
         types: [lua]
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
       - id: stylua
         name: stylua
         entry: make test-stylua

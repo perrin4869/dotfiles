@@ -5,15 +5,25 @@ local function explicitly_disabled(linter_name)
 	return vim.g['lint_enable_' .. linter_name] == false
 end
 
-local project_markers = {
-	eslint_d = root_markers.markers.eslint,
-	oxlint = root_markers.markers.oxlint,
+-- nvim-lint has no notion of a project: it runs every linter listed for a filetype, configured here or not
+local function root_marker(markers)
+	return function(bufnr)
+		return vim.fs.root(bufnr, markers()) ~= nil
+	end
+end
+
+local scopes = {
+	-- actionlint parses the file as a GitHub Actions workflow, so it only applies to workflow paths
+	actionlint = function(bufnr)
+		return vim.api.nvim_buf_get_name(bufnr):find('/%.github/workflows/[^/]+%.ya?ml$') ~= nil
+	end,
+	eslint_d = root_marker(root_markers.markers.eslint),
+	oxlint = root_marker(root_markers.markers.oxlint),
 }
 
--- nvim-lint has no notion of a project: it runs every linter listed for a filetype, configured here or not
 local function configured(linter)
-	local markers = project_markers[linter.name]
-	return not markers or vim.fs.root(vim.api.nvim_get_current_buf(), markers()) ~= nil
+	local scope = scopes[linter.name]
+	return not scope or scope(vim.api.nvim_get_current_buf())
 end
 
 local function add_disable(original_lint_fn)
@@ -38,6 +48,7 @@ local default_linters_by_ft = {
 	typescript = { 'eslint_d', 'oxlint' },
 	typescriptreact = { 'eslint_d', 'oxlint' },
 	json = { 'jsonlint' },
+	yaml = { 'actionlint' },
 }
 local linters_by_ft = vim.tbl_extend('force', default_linters_by_ft, vim.g.linters_by_ft or {})
 local pattern = vim.tbl_keys(linters_by_ft)

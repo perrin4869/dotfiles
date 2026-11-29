@@ -20,6 +20,9 @@ home/.local/share/nvim/mason/
 home/.local/share/nvim/copilot.lua/
 home/.local/share/nvim/neo-tree.nvim.log
 
+# wget writes its HSTS cache to $HOME; a download under HOME=home puts it here
+home/.wget-hsts
+
 # local, untracked package root for in-development nvim plugins (see init.lua)
 home/.local/share/nvim/site-local/
 

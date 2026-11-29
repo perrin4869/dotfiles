@@ -6,3 +6,4 @@
 \.npmrc\.local
 ^/\.pi/agent/extensions/(package\.json|tsconfig\.json|scripts|test)$
 ^/skills-lock\.json$
+\.wget-hsts$

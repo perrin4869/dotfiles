@@ -1,3 +1,10 @@
+$(eval $(call git_submodule,pipx,$(PIPX_ROOT)))
+pipx_target = $(PYTHON_SITE_PACKAGES)/pipx
+$(pipx_target): $(pipx_head_file)
+	$(call require,pip)
+	pip install --user --upgrade $(PIPX_ROOT)
+pipx: $(pipx_target)
+
 ifdef PIPX_LOCAL_VENVS
 qmk_cli_target = $(PIPX_LOCAL_VENVS)/qmk/bin/qmk
 else

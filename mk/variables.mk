@@ -27,6 +27,7 @@ ATUIN_ROOT = $(DEPS)/atuin
 YUBIKEY_TOUCH_DETECTOR_ROOT = $(DEPS)/yubikey-touch-detector
 QMK_CLI_ROOT = $(DEPS)/qmk_cli
 ZMK_CLI_ROOT = $(DEPS)/zmk-cli
+PIPX_ROOT = $(DEPS)/pipx
 ESLINT_D_ROOT = $(DEPS)/eslint_d
 PI_ACP_ROOT = $(DEPS)/pi-acp
 FZF_ROOT = $(DEPS)/fzf

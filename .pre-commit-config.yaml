@@ -14,6 +14,12 @@ repos:
         entry: actionlint
         language: system
         files: ^\.github/workflows/.*\.ya?ml$
+      - id: make
+        name: makefiles parse
+        entry: make test-make
+        language: system
+        pass_filenames: false
+        files: ^(Makefile|mk/.*\.mk)$
       - id: typos
         name: typos
         entry: typos

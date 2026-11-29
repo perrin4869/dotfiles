@@ -50,6 +50,9 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Would you like to use another custom folder than $ZSH/custom?
 ZSH_CUSTOM="${XDG_DATA_HOME:-$HOME/.local/share}/oh-my-zsh/custom"
 
+# make installs the mason tools into this checkout rather than ~, so they come first; resolving this file's own
+# path with :A means a stowed ~/.zshrc still picks the checkout over the stowed copy
+export PATH=${${(%):-%x}:A:h}/.local/share/nvim/mason/bin:$PATH
 export PATH=~/.local/bin:~/.luarocks/bin:$PATH:~/.local/share/nvim/mason/bin:~/.cargo/bin
 
 # Which plugins would you like to load? (plugins can be found in ~/.oh-my-zsh/plugins/*)
@@ -130,7 +133,7 @@ bindkey '^[f' forward-word
 autoload edit-commoand-line; zle -N edit-command-line
 bindkey '^V' edit-command-line
 
-# Use vim keys in tab complet menu:
+# Use vim keys in tab complete menu:
 bindkey -M menuselect 'h' vi-backward-char
 bindkey -M menuselect 'k' vi-up-line-or-history
 bindkey -M menuselect 'l' vi-forward-char

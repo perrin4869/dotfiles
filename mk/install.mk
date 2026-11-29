@@ -28,6 +28,21 @@ else
 endif
 zmk_cli: $(zmk_cli_target)
 
+ifdef PIPX_LOCAL_VENVS
+pre_commit_target = $(PIPX_LOCAL_VENVS)/pre-commit/bin/pre-commit
+else
+pre_commit_target = $(PYTHON_SITE_PACKAGES)/pre_commit
+endif
+$(eval $(call git_submodule,pre_commit,$(PRE_COMMIT_ROOT)))
+$(pre_commit_target): $(pre_commit_head_file)
+ifdef PIPX_LOCAL_VENVS
+	[ -e $(pre_commit_target) ] && pipx upgrade pre-commit || pipx install $(PRE_COMMIT_ROOT)
+else
+	$(call require,pip)
+	pip install --user $(PRE_COMMIT_ROOT)
+endif
+pre_commit: $(pre_commit_target)
+
 .PHONY: gitflow
 $(eval $(call git_submodule,gitflow,$(GITFLOW_ROOT)))
 gitflow_target = $(PREFIX)/bin/git-flow
@@ -113,12 +128,8 @@ $(foreach pair,$(ZEN_PROFILE_PAIRS),\
 
 INSTALL_TARGETS = gitflow qmk_cli zmk_cli $(ZEN_PROFILE_TASKS)
 .PHONY: prepare
-prepare:
-	@if command -v pre-commit >/dev/null 2>&1; then \
-		pre-commit install; \
-	else \
-		echo "Skipping $@: missing dependency: pre-commit"; \
-	fi
+prepare: pre_commit
+	pre-commit install
 
 .PHONY: install
 install: home fonts dconf cron

@@ -13,7 +13,10 @@
       "./home/.local/share/nvim/undo"
     ],
     "allowRead": [
-      "~/.local/share/nvim/mason"
+      "~/.local/share/nvim/mason",
+      "~/.local/share/nvim/site",
+      "~/.config/nvim",
+      "~/.vimrc"
     ]
   }
 }

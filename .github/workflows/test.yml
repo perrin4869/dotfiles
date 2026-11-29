@@ -113,7 +113,7 @@ jobs:
         run:  make test-build
       - name: install
         run: |
-          export $(dbus-launch) # dconf required dbus
+          eval "$(dbus-launch --sh-syntax)" # dconf required dbus
           # stow conflicts
           rm ~/.bashrc ~/.bash_profile
           make install

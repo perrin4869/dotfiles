@@ -30,6 +30,7 @@ yall.on_load('conform', function()
 			jsonc = json,
 			yaml = yaml,
 			sh = { 'shfmt' },
+			make = { 'bake' },
 			kotlin = { lsp_format = 'never' },
 			['_'] = { 'trim_whitespace', lsp_format = 'prefer' },
 		},

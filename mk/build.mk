@@ -122,7 +122,7 @@ carapace_arch = $(shell case $$(uname -m) in \
 	i386|i686$(CP) echo 386 ;; \
 	aarch64|arm64$(CP) echo arm64 ;; \
 	*$(CP) echo unknown ;; \
-esac)
+	esac)
 carapace_archive = carapace-bin_$(carapace_version)_linux_$(carapace_arch).tar.gz
 $(DEPS)/$(carapace_archive):
 	$(call require,wget)
@@ -141,7 +141,7 @@ emmylua_check_platform = $(shell case $$(uname -m) in \
 	x86_64$(CP) echo linux-musl ;; \
 	aarch64|arm64$(CP) echo linux-aarch64-glibc.2.17 ;; \
 	*$(CP) echo unknown ;; \
-esac)
+	esac)
 # upstream asset name has no version, so add one to fetch it again on bumps
 emmylua_check_archive = emmylua_check-$(emmylua_check_version)-$(emmylua_check_platform).tar.gz
 $(DEPS)/$(emmylua_check_archive):
@@ -170,7 +170,7 @@ pi_arch = $(shell case $$(uname -m) in \
 	x86_64$(CP) echo x64 ;; \
 	aarch64|arm64$(CP) echo arm64 ;; \
 	*$(CP) echo unknown ;; \
-esac)
+	esac)
 # upstream asset name has no version, so add one to rebuild on bumps
 pi_archive = pi-$(pi_version)-linux-$(pi_arch).tar.gz
 $(DEPS)/$(pi_archive):
@@ -189,7 +189,7 @@ rtk_arch = $(shell case $$(uname -m) in \
 	x86_64$(CP) echo x86_64 ;; \
 	aarch64|arm64$(CP) echo aarch64 ;; \
 	*$(CP) echo unknown ;; \
-esac)
+	esac)
 # upstream asset name has no version, so add one to rebuild on bumps
 rtk_archive = rtk-$(rtk_version)-$(rtk_arch)-unknown-linux-musl.tar.gz
 $(DEPS)/$(rtk_archive):
@@ -267,7 +267,7 @@ $(metals_target): $(coursier_target)
 	mkdir -p $(METALS_ROOT)
 	$(coursier_target) bootstrap \
 		--java-opt -XX:+UseG1GC \
-		--java-opt -XX:+UseStringDeduplication  \
+		--java-opt -XX:+UseStringDeduplication \
 		--java-opt -Xss4m \
 		--java-opt -Xms100m \
 		org.scalameta:metals_2.13:$(metals_version) -o $(metals_target) -f
@@ -304,11 +304,12 @@ $(telescope-fzf-native_target): $(telescope-fzf-native_head_file)
 	@touch $(telescope-fzf-native_target)
 telescope-fzf-native: $(telescope-fzf-native_target)
 
-lsps = actionlint typos luacheck stylua prettier jsonlint json-lsp html-lsp css-lsp bash-language-server shfmt tsc kotlin-lsp kotlin-debug-adapter sqlls emmylua_ls js-debug-adapter tree-sitter-cli copilot-language-server
+lsps = actionlint typos mbake luacheck stylua prettier jsonlint json-lsp html-lsp css-lsp bash-language-server shfmt tsc kotlin-lsp kotlin-debug-adapter sqlls emmylua_ls js-debug-adapter tree-sitter-cli copilot-language-server
 .PHONY: $(lsps)
 $(eval $(call mason_package,luacheck))
 $(eval $(call mason_package,actionlint))
 $(eval $(call mason_package,typos))
+$(eval $(call mason_package,mbake))
 $(eval $(call mason_package,stylua,true))
 $(eval $(call mason_package,prettier))
 $(eval $(call mason_package,jsonlint))

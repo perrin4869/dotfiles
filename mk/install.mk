@@ -105,11 +105,12 @@ ZEN_PROFILE_PAIRS := $(shell awk -F= '\
 	in_profile && $$1=="Name"{name=normalize($$2)} \
 	in_profile && $$1=="Path"{path=$$2} \
 	name && path {gsub(" ", "+", path); print name ":" path; name=""; path=""} \
-' "$(ZEN_PROFILES_INI)")
+	' "$(ZEN_PROFILES_INI)")
 endif
 
 ZEN_PROFILE_TASKS := $(foreach pair,$(ZEN_PROFILE_PAIRS),zen-$(firstword $(subst :, ,$(pair))))
 
+# bake-format off
 $(foreach pair,$(ZEN_PROFILE_PAIRS),\
   $(eval ZEN_PROFILE_NAME := $(firstword $(subst :, ,$(pair))))\
   $(eval ZEN_PROFILE_PATH := $(subst +, ,$(word 2,$(subst :, ,$(pair)))))\
@@ -125,6 +126,7 @@ $(foreach pair,$(ZEN_PROFILE_PAIRS),\
   )\
   $(eval .PHONY: zen-$(ZEN_PROFILE_NAME))\
 )
+# bake-format on
 
 INSTALL_TARGETS = gitflow qmk_cli zmk_cli $(ZEN_PROFILE_TASKS)
 .PHONY: prepare

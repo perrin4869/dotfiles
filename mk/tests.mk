@@ -27,6 +27,10 @@ test-build: $(TARGETS)
 test-make:
 	@$(MAKE) --dry-run --no-print-directory >/dev/null && echo "$(PASS) makefiles parse cleanly"
 
+.PHONY: test-mbake
+test-mbake:
+	@mbake format --check Makefile mk/*.mk && echo "$(PASS) mbake finds no formatting problems"
+
 .PHONY: test-install-targets
 test-install-targets: $(INSTALL_TARGETS)
 	$(call test_targets,$^)
@@ -87,7 +91,7 @@ test-fonts:
 	@fc-list | grep -qi Iosevka.ttc || { \
 		echo "$(FAIL) Iosevka not found in fontconfig cache"; \
 		exit 1; \
-	}
+		}
 	@echo "$(PASS) Iosevka present"
 
 .PHONY: test-neovim
@@ -95,9 +99,9 @@ test-neovim:
 	@# make sure neovim doesn't output errors
 	@err=$$(NVIM_NOEXRC=1 nvim --headless +qa 2>&1); \
 	if [ -n "$$err" ]; then \
-	    echo "$$err"; exit 1; \
+		echo "$$err"; exit 1; \
 	else \
-	    echo "$(PASS) neovim boots cleanly"; \
+		echo "$(PASS) neovim boots cleanly"; \
 	fi
 
 .PHONY: test-neovim-cmds
@@ -141,6 +145,7 @@ test-pi:
 test: \
 	check-submodule-mismatch \
 	test-make \
+	test-mbake \
 	test-dirs \
 	test-install-targets \
 	test-ibus-config \

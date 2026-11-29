@@ -57,6 +57,7 @@ test-interface-config:
 	done < <(grep = ${DCONF}/interface.dconf)
 	@echo "$(PASS) gtk interface configuration present"
 
+.PHONY: test-cron
 test-cron:
 	@if ! crontab -l 2>/dev/null | cmp -s - $(CRONTAB_SRC); then \
 		echo "$(FAIL) cron contents do not match"; \

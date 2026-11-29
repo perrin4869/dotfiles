@@ -1,6 +1,6 @@
 HOME ?= ${HOME}
 PREFIX ?= ${HOME}/.local
-BINDIR  ?= $(PREFIX)/bin
+BINDIR ?= $(PREFIX)/bin
 LIBEXECDIR ?= ${PREFIX}/libexec
 XDG_DATA_HOME ?= ${PREFIX}/share
 XDG_STATE_HOME ?= ${PREFIX}/state

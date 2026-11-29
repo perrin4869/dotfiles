@@ -305,9 +305,10 @@ $(telescope-fzf-native_target): $(telescope-fzf-native_head_file)
 	@touch $(telescope-fzf-native_target)
 telescope-fzf-native: $(telescope-fzf-native_target)
 
-lsps = luacheck stylua prettier jsonlint json-lsp html-lsp css-lsp bash-language-server shfmt tsc kotlin-lsp kotlin-debug-adapter sqlls emmylua_ls js-debug-adapter tree-sitter-cli copilot-language-server
+lsps = actionlint luacheck stylua prettier jsonlint json-lsp html-lsp css-lsp bash-language-server shfmt tsc kotlin-lsp kotlin-debug-adapter sqlls emmylua_ls js-debug-adapter tree-sitter-cli copilot-language-server
 .PHONY: $(lsps)
 $(eval $(call mason_package,luacheck))
+$(eval $(call mason_package,actionlint))
 $(eval $(call mason_package,stylua,true))
 $(eval $(call mason_package,prettier))
 $(eval $(call mason_package,jsonlint))

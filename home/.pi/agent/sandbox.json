@@ -11,6 +11,7 @@
       "registry.yarnpkg.com",
       "pypi.org",
       "*.pypi.org",
+      "*.pythonhosted.org",
       "github.com",
       "*.github.com",
       "api.github.com",

@@ -1,0 +1,8 @@
+#!/bin/sh
+# git runs hooks with the PATH of whatever ran git commit, and mason's bin is on it only when the repo is
+# stowed; the hooks need those binaries (mk/variables.mk: MASON_ROOT), so set PATH here once, before
+# pre-commit starts, instead of in every hook
+PATH="$(git rev-parse --show-toplevel)/home/.local/share/nvim/mason/bin:$PATH"
+export PATH
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)
+exec pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type="$(basename "$0")" --hook-dir "$HERE" -- "$@"

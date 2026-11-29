@@ -1,4 +1,4 @@
-# make prepare installs both; the checks below run on the commit, commitlint on its message
+# make prepare points core.hooksPath at utils/git-hooks, which runs these on the commit and commitlint on its message
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 repos:

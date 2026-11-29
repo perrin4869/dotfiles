@@ -112,10 +112,11 @@ $(foreach pair,$(ZEN_PROFILE_PAIRS),\
 )
 
 INSTALL_TARGETS = gitflow qmk_cli zmk_cli $(ZEN_PROFILE_TASKS)
+# hooks live in the repo so they can add the mason bin directory to PATH before pre-commit starts
 .PHONY: prepare
 prepare:
 	@if command -v pre-commit >/dev/null 2>&1; then \
-		pre-commit install; \
+		git config core.hooksPath utils/git-hooks; \
 	else \
 		echo "Skipping $@: missing dependency: pre-commit"; \
 	fi

@@ -74,7 +74,7 @@ make install
 
 ## Development
 
-Install [`pre-commit`](https://pre-commit.com/) (`pipx install pre-commit`), then set up the git hook once per clone:
+`make prepare` installs [`pre-commit`](https://pre-commit.com/) and wires the git hook once per clone:
 
 ```sh
 make prepare

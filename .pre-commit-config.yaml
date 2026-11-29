@@ -24,6 +24,12 @@ repos:
         name: typos
         entry: typos
         language: system
+      - id: mbake
+        name: mbake
+        entry: make test-mbake
+        language: system
+        pass_filenames: false
+        files: ^(Makefile|mk/.*\.mk)$
       - id: stylua
         name: stylua
         entry: make test-stylua

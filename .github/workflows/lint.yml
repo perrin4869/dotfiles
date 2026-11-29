@@ -32,6 +32,14 @@ jobs:
       - name: stylua
         run: make test-stylua
 
+  spelling:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: typos
+        uses: crate-ci/typos@v1
+
   typescript:
     runs-on: ubuntu-26.04
     steps:

@@ -1,0 +1,3 @@
+[files]
+# deps/ vendors upstream sources, whose typos are theirs to fix
+extend-exclude = ["deps"]

@@ -6,7 +6,7 @@ local function explicitly_disabled(linter_name)
 end
 
 -- nvim-lint has no notion of a project: it runs every linter listed for a filetype, configured here or not
-local function in_project(markers)
+local function root_marker(markers)
 	return function(bufnr)
 		return vim.fs.root(bufnr, markers()) ~= nil
 	end
@@ -17,8 +17,8 @@ local scopes = {
 	actionlint = function(bufnr)
 		return vim.api.nvim_buf_get_name(bufnr):find('/%.github/workflows/[^/]+%.ya?ml$') ~= nil
 	end,
-	eslint_d = in_project(root_markers.markers.eslint),
-	oxlint = in_project(root_markers.markers.oxlint),
+	eslint_d = root_marker(root_markers.markers.eslint),
+	oxlint = root_marker(root_markers.markers.oxlint),
 }
 
 local function configured(linter)

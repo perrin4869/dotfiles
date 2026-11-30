@@ -1,7 +1,5 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtempDisposable } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Type } from 'typebox';
@@ -11,42 +9,37 @@ import { extension, packageExtension, startSession } from './harness.ts';
 
 const permissionSystem = await packageExtension('@gotgenes/pi-permission-system');
 
-// the tracked config, which is the policy these tests hold to
-const TRACKED = join(import.meta.dirname, '../pi-permission-system/config.json');
+// an agent directory holding the tracked config, through a symlink, with the review log off so a run writes nothing
+const AGENT_DIR = join(import.meta.dirname, 'fixtures', 'permission-config-agent');
 
 const Decision = Type.Object({ surface: Type.String(), resolution: Type.String() });
 
-// what each command decided, in order, through a real session in an agent directory holding a copy of the config and
-// nothing else. The session's cwd does not exist, so an allowed command runs nothing.
-async function decide(commands: string[], agentDir: string) {
-	const verdicts = commands.map((): string[] => []);
-	let decided = 0;
-	using restoreEnv = overrideEnv({ PI_CODING_AGENT_DIR: agentDir });
+// what each command decided, in order: one container per command, filled while that command's own tool call runs. The
+// session's cwd does not exist, so a command that is allowed runs nothing.
+async function decide(commands: string[]) {
+	let asking: string[] = [];
+	using restoreEnv = overrideEnv({ PI_CODING_AGENT_DIR: AGENT_DIR });
 	await using harness = await startSession({
 		extensions: [permissionSystem, extension('bash-syntax-link')],
 		factories: [
 			(pi) => {
 				pi.events.on('permissions:decision', (event) => {
-					if (Value.Check(Decision, event) && event.surface === 'bash') verdicts[decided]?.push(event.resolution);
+					if (Value.Check(Decision, event) && event.surface === 'bash') asking.push(event.resolution);
 				});
 			},
 		],
 	});
+	const decisions: string[][] = [];
 	for (const command of commands) {
+		asking = [];
 		harness.respond(
 			fauxAssistantMessage(fauxToolCall('bash', { command }), { stopReason: 'toolUse' }),
 			fauxAssistantMessage('done'),
 		);
 		await harness.session.prompt('go');
-		decided++;
+		decisions.push(asking);
 	}
-	return verdicts;
-}
-
-// the tracked config, where a session started in that directory loads it
-async function writeConfig(agentDir: string) {
-	await mkdir(join(agentDir, 'extensions/pi-permission-system'), { recursive: true });
-	await copyFile(TRACKED, join(agentDir, 'extensions/pi-permission-system/config.json'));
+	return decisions;
 }
 
 const EVERYDAY = [
@@ -91,37 +84,29 @@ const FORBIDDEN = [
 ];
 
 test('lets the everyday toolchain run', async () => {
-	await using agent = await mkdtempDisposable(join(tmpdir(), 'pi-permission-config-'));
-	await writeConfig(agent.path);
 	assert.deepEqual(
-		await decide(EVERYDAY, agent.path),
+		await decide(EVERYDAY),
 		EVERYDAY.map(() => ['policy_allow']),
 	);
 });
 
 test('settles an assignment and a loop instead of prompting about them', async () => {
-	await using agent = await mkdtempDisposable(join(tmpdir(), 'pi-permission-config-'));
-	await writeConfig(agent.path);
-	assert.deepEqual(await decide(['f=/path', 'for x in a b; do git add "$x"; done'], agent.path), [
+	assert.deepEqual(await decide(['f=/path', 'for x in a b; do git add "$x"; done']), [
 		['authorizer_allowed'],
 		['authorizer_allowed'],
 	]);
 });
 
 test('asks before work a mistake would have to undo', async () => {
-	await using agent = await mkdtempDisposable(join(tmpdir(), 'pi-permission-config-'));
-	await writeConfig(agent.path);
 	assert.deepEqual(
-		await decide(UNDOABLE, agent.path),
+		await decide(UNDOABLE),
 		UNDOABLE.map(() => ['user_denied']),
 	);
 });
 
 test('denies what no prompt should reach', async () => {
-	await using agent = await mkdtempDisposable(join(tmpdir(), 'pi-permission-config-'));
-	await writeConfig(agent.path);
 	assert.deepEqual(
-		await decide(FORBIDDEN, agent.path),
+		await decide(FORBIDDEN),
 		FORBIDDEN.map(() => ['policy_deny']),
 	);
 });

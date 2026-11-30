@@ -9,7 +9,9 @@ $($1_target): $($1_package_yaml) | dirs
 	$(call require,nvim)
 	@# avoid needing telescope-fzf-native built by disabling telescope
 	DEFER_DISABLE_TELESCOPE=true $(NVIM) --headless -c "MasonInstall $1" -c q
-	$(if $(findstring true,$2),touch $$@,)
+	@# MasonInstall leaves the binary it installed alone, so a package.yaml newer than it would reinstall on every run;
+	@# touch it only in that state, leaving an up-to-date package's mtime as it is
+	@if [ -e $$@ ] && [ $$< -nt $$@ ]; then touch $$@; fi
 $1: $($1_target)
 endef
 
@@ -310,7 +312,7 @@ $(eval $(call mason_package,luacheck))
 $(eval $(call mason_package,actionlint))
 $(eval $(call mason_package,typos))
 $(eval $(call mason_package,mbake))
-$(eval $(call mason_package,stylua,true))
+$(eval $(call mason_package,stylua))
 $(eval $(call mason_package,prettier))
 $(eval $(call mason_package,jsonlint))
 $(eval $(call mason_package,json-lsp))
@@ -321,13 +323,12 @@ $(eval $(call mason_package,tsc))
 $(eval $(call mason_package,bash-language-server))
 $(eval $(call mason_package,shfmt))
 $(eval $(call mason_package,shellcheck))
-$(eval $(call mason_package,kotlin-lsp,true))
-$(eval $(call mason_package,kotlin-debug-adapter,true))
-$(eval $(call mason_package,sqlls,true))
-$(eval $(call mason_package,emmylua_ls,true))
-$(eval $(call mason_package,tree-sitter-cli,true))
+$(eval $(call mason_package,kotlin-lsp))
+$(eval $(call mason_package,kotlin-debug-adapter))
+$(eval $(call mason_package,sqlls))
+$(eval $(call mason_package,emmylua_ls))
+$(eval $(call mason_package,tree-sitter-cli))
 $(eval $(call mason_package,copilot-language-server))
-# the mdate on kotlin-debug-adapter executable file dates back to 2021 - update it to avoid rebuilding
 
 .PHONY: helptags
 helptags-paths = $(shell find $(NVIM_DATA_DIRECTORY)/site/pack/default/start $(NVIM_DATA_DIRECTORY)/site/pack/default/opt -maxdepth 2 -mindepth 2 -type d -name doc)

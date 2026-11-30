@@ -82,7 +82,13 @@ const UNDOABLE = [
 	'eval x',
 ];
 
-const FORBIDDEN = ['rm -r build', 'rm -rf build', 'gh auth token'];
+const FORBIDDEN = [
+	'rm -r build',
+	'rm -rf build',
+	'gh auth token',
+	'gh pr merge 7051 --squash',
+	'gh api graphql -f query=mutation{mergePullRequest(input:{pullRequestId:"PR_x"})}',
+];
 
 test('lets the everyday toolchain run', async () => {
 	await using agent = await mkdtempDisposable(join(tmpdir(), 'pi-permission-config-'));

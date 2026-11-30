@@ -80,6 +80,8 @@
 			"rm -r*": "deny",
 			"rm -R*": "deny",
 			"rm --recursive*": "deny",
+			"gh pr merge*": "deny",
+			"gh api *mergePullRequest*": "deny",
 			"gh auth token*": "deny",
 			"gh auth status --show-token*": "deny"
 		},

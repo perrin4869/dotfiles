@@ -9,6 +9,12 @@ repos:
         entry: luacheck
         language: system
         types: [lua]
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+        exclude: ^home/\.(git_ps1|git-completion)\.bash$
       - id: actionlint
         name: actionlint
         entry: actionlint

@@ -27,6 +27,13 @@ test-build: $(TARGETS)
 test-make:
 	@$(MAKE) --dry-run --no-print-directory >/dev/null && echo "$(PASS) makefiles parse cleanly"
 
+# shell scripts in the repo, discovered from their shebang; vendored completions and test fixtures are excluded
+SHELLCHECK_FILES = $(shell git grep -lE '^#!/(bin/(sh|bash)|usr/bin/env (sh|bash))' | grep -vE '^(home/\.git_ps1|home/\.git-completion)\.bash$$|fixtures/')
+
+.PHONY: test-shellcheck
+test-shellcheck:
+	@shellcheck $(SHELLCHECK_FILES) && echo "$(PASS) shellcheck finds no issues"
+
 .PHONY: test-mbake
 test-mbake:
 	@mbake format --check Makefile mk/*.mk && echo "$(PASS) mbake finds no formatting problems"
@@ -145,6 +152,7 @@ test-pi:
 test: \
 	check-submodule-mismatch \
 	test-make \
+	test-shellcheck \
 	test-mbake \
 	test-dirs \
 	test-install-targets \

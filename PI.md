@@ -183,7 +183,7 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 
 ## Notices
 
-`showCacheMissNotices` reports cache misses, cache warming and compaction usage, which is where a session's token cost shows up. `collapseChangelog` shows one line per package after an update instead of the full changelog.
+`notices` turns on the four transcript notices. `cacheMisses` reports a response that re-bills a significant part of the prompt cache, such as after a model switch or an idle gap; `cacheWarming` shows the cost of cache warming requests; `compactionCosts` the cost of compactions and branch summaries; and `reasoningDrops` the reasoning items a provider drops from a request. Together they show where a session's token cost goes. `collapseChangelog` shows one line per package after an update instead of the full changelog.
 
 ---
 

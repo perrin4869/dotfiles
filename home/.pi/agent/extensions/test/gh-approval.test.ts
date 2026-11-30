@@ -22,15 +22,25 @@ const SHIM = join(import.meta.dirname, '../../bin/gh');
 // the session's working directory: not a checkout, so a call that names no repository has none to fall back on
 const CWD = '/nonexistent/pi-test/project';
 
+const isGitVar = (name: string) => name.startsWith('GIT_');
+
+// a git hook or wrapper can export GIT_DIR, which would aim the extension's git calls at the repository the tests run in
+for (const name of Object.keys(env)) if (isGitVar(name)) delete env[name];
+
+// the fixtures clear them again, so a test can set one and show it reaches neither
+const withoutGitEnv = () => Object.fromEntries(Object.entries(env).filter(([name]) => !isGitVar(name)));
+
 // a checkout carrying the given remotes, which is where gh looks when no argument names a repository
 async function checkout(remotes: Record<string, string>) {
 	// removes the directory if setting it up fails
 	await using cleanup = new AsyncDisposableStack();
 	const dir = cleanup.use(await mkdtempDisposable(join(tmpdir(), 'gh-approval-')));
-	await execFileAsync('git', ['init', '--quiet', dir.path]);
+	await execFileAsync('git', ['init', '--quiet', dir.path], { env: withoutGitEnv() });
 	// git holds config.lock while it writes and waits for one another holds, so the adds can overlap
 	await Promise.all(
-		Object.entries(remotes).map(([name, url]) => execFileAsync('git', ['-C', dir.path, 'remote', 'add', name, url])),
+		Object.entries(remotes).map(([name, url]) =>
+			execFileAsync('git', ['-C', dir.path, 'remote', 'add', name, url], { env: withoutGitEnv() }),
+		),
 	);
 	cleanup.move();
 	return dir;
@@ -256,7 +266,8 @@ test('takes the remote gh repo set-default recorded over the name order', async 
 		origin: 'https://github.com/bob/widgets.git',
 		upstream: 'https://github.com/bob/widgets.git',
 	});
-	const config = (...value: string[]) => execFileSync('git', ['-C', here.path, 'config', ...value]);
+	const config = (...value: string[]) =>
+		execFileSync('git', ['-C', here.path, 'config', ...value], { env: withoutGitEnv() });
 	// set-default writes "base" on the remote it matched, and a full name on the first sorted remote when it matched none
 	config('remote.upstream.gh-resolved', 'alice/dotfiles');
 	const typed = await ask(['issue', 'create', '--title', 'T', '--body', 'B'], { cwd: here.path });
@@ -267,6 +278,17 @@ test('takes the remote gh repo set-default recorded over the name order', async 
 	const based = await ask(['issue', 'create', '--title', 'T', '--body', 'B'], { cwd: here.path });
 	assert.equal(based.prompts.length, 1);
 	assert.match(based.prompts.join(''), /^repository: bob\/widgets$/m);
+});
+
+test('keeps an inherited GIT_DIR out of the checkouts it makes', async () => {
+	// this one has a remote already, so a git call that reached it would call the next add a duplicate
+	await using elsewhere = await checkout({ origin: 'https://github.com/alice/dotfiles.git' });
+	using gitDir = overrideEnv({ GIT_DIR: join(elsewhere.path, '.git') });
+	await using here = await checkout({ origin: 'https://github.com/bob/widgets.git' });
+	const { stdout } = await execFileAsync('git', ['-C', here.path, 'config', '--get', 'remote.origin.url'], {
+		env: withoutGitEnv(),
+	});
+	assert.equal(stdout.trim(), 'https://github.com/bob/widgets.git');
 });
 
 test('reads the repository a bare OWNER/REPO positional names', async () => {

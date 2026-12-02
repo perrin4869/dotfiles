@@ -86,7 +86,9 @@ dirs: $(dirs)
 .PHONY: home
 home: | dirs
 	$(call require,stow)
-	stow -v home -t $(HOME)
+	@# the build's Go runs inherit the checkout as their XDG config home and leave telemetry counters in it, named
+	@# after the Go version like the ones the host's Go wrote, so stow refuses to link over them
+	stow -v home -t $(HOME) --ignore 'telemetry'
 
 .PHONY: fonts
 fonts: home

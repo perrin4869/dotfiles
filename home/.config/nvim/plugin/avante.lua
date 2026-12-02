@@ -151,8 +151,6 @@ for _, cmd in ipairs({
 	'Refresh',
 	'ShowRepoMap',
 	'SwitchProvider',
-	'SwitchInputProvider',
-	'SwitchSelectorProvider',
 }) do
 	yall.cmd('Avante' .. cmd, 'avante')
 end

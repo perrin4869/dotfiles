@@ -12,6 +12,9 @@ home/.config/coc/extensions/*
 home/.config/logrotate/*
 !home/.config/logrotate/*.in
 
+# written by the build's Go runs, which inherit the checkout as their XDG config home
+home/.config/go/telemetry/*
+
 home/.local/share/nvim/view/
 home/.local/share/nvim/undo/
 home/.local/share/nvim/shada/

@@ -29,6 +29,7 @@ yall.on_load('conform', function()
 			json = json,
 			jsonc = json,
 			yaml = yaml,
+			dockerfile = { 'dockerfmt' },
 			sh = { 'shfmt' },
 			make = { 'bake' },
 			kotlin = { lsp_format = 'never' },

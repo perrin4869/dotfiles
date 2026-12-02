@@ -43,6 +43,7 @@ end
 local default_linters_by_ft = {
 	lua = { 'luacheck' },
 	css = { 'stylelint' },
+	dockerfile = { 'hadolint' },
 	sh = { 'shellcheck' },
 	javascript = { 'eslint_d', 'oxlint' },
 	javascriptreact = { 'eslint_d', 'oxlint' },

@@ -21,8 +21,8 @@
     "web-tree-sitter": "0.27.2"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "^1.7.0",
-    "@earendil-works/pi-coding-agent": "^1.7.0",
+    "@earendil-works/pi-ai": "^1.8.0",
+    "@earendil-works/pi-coding-agent": "^1.8.0",
     "@earendil-works/pi-tui": "^1.5.0",
     "@juicesharp/rpiv-advisor": "2.16.0",
     "@narumitw/pi-plan-mode": "0.63.3",

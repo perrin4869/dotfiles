@@ -16,7 +16,7 @@
     "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "@gotgenes/pi-permission-system": "46.1.0",
+    "@gotgenes/pi-permission-system": "46.1.1",
     "tree-sitter-bash": "0.25.1",
     "web-tree-sitter": "0.27.2"
   },
@@ -25,7 +25,7 @@
     "@earendil-works/pi-coding-agent": "^1.8.0",
     "@earendil-works/pi-tui": "^1.5.0",
     "@juicesharp/rpiv-advisor": "2.16.0",
-    "@narumitw/pi-plan-mode": "0.63.3",
+    "@narumitw/pi-plan-mode": "0.64.0",
     "@types/node": "^26.6.11",
     "pi-memory": "0.4.2",
     "pi-subagents": "0.90.0",

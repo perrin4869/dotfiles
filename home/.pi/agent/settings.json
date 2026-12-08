@@ -35,7 +35,8 @@
     "npm:@spences10/pi-themes@0.0.11",
     "npm:pi-ollama-cloud@0.13.1",
     "npm:pi-tidy@0.13.1",
-    "npm:pi-rtk-optimizer@0.9.0"
+    "npm:pi-rtk-optimizer@0.9.0",
+    "npm:@foxfirecodes/pi-agents-local-md@0.1.4"
   ],
   "theme": "gruvbox-dark",
   "extensionChangelogVersions": {

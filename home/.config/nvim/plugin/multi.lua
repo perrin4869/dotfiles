@@ -24,10 +24,7 @@ map({ 'n', 'x' }, '<c-up>', add_vertical_cursor(-1), 'add_cursor_up')
 map({ 'n', 'x' }, '<c-down>', add_vertical_cursor(1), 'add_cursor_down')
 
 -- Seed a cursor at every occurrence of the word under the cursor.
-map('n', '<C-n>', function()
-	vim.fn.setreg('/', [[\<]] .. vim.fn.expand('<cword>') .. [[\>]])
-	vim.cmd.normal({ '1Q', bang = true })
-end, 'match_add_cursor')
+map('n', '<C-n>', 'zq*', 'match_add_cursor')
 
 -- Place a cursor on each line of the visual selection (`{Visual}Q`).
 map('x', '<leader>m', 'Q', 'add_cursor_per_line')

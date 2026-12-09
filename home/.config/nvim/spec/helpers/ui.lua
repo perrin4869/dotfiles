@@ -75,7 +75,12 @@ function M.start()
 		width = 80,
 		height = 24,
 		-- the checkout is the child's home, so it boots this config rather than the machine's
-		env = vim.tbl_extend('force', vim.fn.environ(), { HOME = HOME, TERM = 'xterm-256color' }),
+		env = vim.tbl_extend('force', vim.fn.environ(), {
+			HOME = HOME,
+			TERM = 'xterm-256color',
+			-- the child runs on a pty, so 'exrc' would stop it at the trust prompt for the checkout's .nvim.lua
+			NVIM_NOEXRC = '1',
+		}),
 		on_stdout = function(_, data)
 			answer(data)
 		end,

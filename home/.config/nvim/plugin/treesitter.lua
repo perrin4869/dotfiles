@@ -19,13 +19,13 @@ yall.on_bufreadpre(function()
 			vim.cmd.packadd('nvim-treesitter-context')
 
 			vim.treesitter.start()
-			vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+			vim.wo[0][0].foldexpr = vim.treesitter.foldexpr
 			vim.wo[0][0].foldmethod = 'expr'
 
 			-- scala for example doesn't have indents yet
 			-- https://github.com/nvim-treesitter/nvim-treesitter/tree/42fc28ba918343ebfd5565147a42a26580579482/queries/scala
 			if has_indent(vim.bo[args.buf].ft) then
-				vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				vim.bo[args.buf].indentexpr = require('nvim-treesitter').indentexpr
 			end
 
 			local function map_treeclimber(lhs, builtin_mapping, desc)

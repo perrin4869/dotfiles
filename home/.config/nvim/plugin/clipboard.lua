@@ -28,15 +28,14 @@ local function yank_osc52(m, op_type)
 	end
 end
 
--- 'opfunc' takes a global function
-function _G.osc_callback(t)
+local function osc_callback(t)
 	yank_osc52('op', t)
 end
 
 local function create_osc52(mode)
 	if mode == 'op' then
 		return function()
-			vim.o.opfunc = 'v:lua.osc_callback'
+			vim.o.opfunc = osc_callback
 			return 'g@'
 		end
 	elseif mode == 'visual' then

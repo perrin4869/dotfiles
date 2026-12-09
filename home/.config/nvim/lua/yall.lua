@@ -236,7 +236,7 @@ end
 ---@param module string The module to load
 function M.cmd(name, module)
 	-- `exists()` also answers for a name that is merely a prefix of other commands, which is no reason to refuse it
-	if vim.api.nvim_get_commands({})[name] ~= nil or vim.fn.exists(':' .. name) == 2 then
+	if vim.api.nvim_get_commands()[name] ~= nil or vim.fn.exists(':' .. name) == 2 then
 		error("yall.cmd: '" .. name .. "' already exists")
 	end
 
@@ -247,7 +247,7 @@ function M.cmd(name, module)
 
 	vim.api.nvim_create_user_command(name, function(opts)
 		M.ensure(module)
-		local real = vim.api.nvim_get_commands({})[name]
+		local real = vim.api.nvim_get_commands()[name]
 		if real == nil or real.callback == nil then
 			local bang = opts.bang and '!' or ''
 			local args = opts.args ~= '' and (' ' .. opts.args) or ''

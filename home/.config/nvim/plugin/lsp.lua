@@ -13,7 +13,7 @@ yall.on_load('lsp', function()
 			local client = vim.lsp.get_client_by_id(args.data.client_id)
 			local bufnr = args.buf
 
-			vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
+			vim.bo[bufnr].omnifunc = vim.lsp.omnifunc
 
 			-- Mappings.
 			local map = require('map').create({ mode = 'n', desc = 'lsp', buffer = bufnr })
@@ -54,11 +54,11 @@ yall.on_load('lsp', function()
 
 			if client ~= nil and client:supports_method('textDocument/codeLens', bufnr) then
 				local group = vim.api.nvim_create_augroup('lsp_codelens', { clear = false })
-				vim.api.nvim_clear_autocmds({ buffer = bufnr, group = group })
+				vim.api.nvim_clear_autocmds({ buf = bufnr, group = group })
 				-- https://github.com/LunarVim/LunarVim/pull/2600
 				vim.api.nvim_create_autocmd({ 'BufEnter', 'InsertLeave' }, {
 					group = group,
-					buffer = bufnr,
+					buf = bufnr,
 					callback = function()
 						-- refresh
 						vim.lsp.codelens.enable(true, { bufnr = bufnr })

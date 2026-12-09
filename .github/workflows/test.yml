@@ -69,7 +69,7 @@ jobs:
         with:
           # apt neovim is too old
           neovim: true
-          version: 0.13
+          version: v0.13.0
         env:
           # /tmp is on a separate device on ubuntu-26.04, causing EXDEV on rename
           # https://github.com/rhysd/action-setup-vim/issues/80

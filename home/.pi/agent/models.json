@@ -16,6 +16,15 @@
           "reasoning": true
         }
       ]
+    },
+    "ollama-cloud": {
+      "modelOverrides": {
+        "deepseek-v4-pro:0813": {
+          "promptCache": {
+            "short": 300
+          }
+        }
+      }
     }
   }
 }

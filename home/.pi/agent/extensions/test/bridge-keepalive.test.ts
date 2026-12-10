@@ -137,6 +137,17 @@ test('starts the four hours again from a turn of your own', async () => {
 	assert.equal(pings(h).length, 8);
 });
 
+test('skips a ping the machine slept through, since the cache is gone by then', async () => {
+	await using h = await start();
+	h.respond(reply('one'), reply('.'));
+	await firstTurn(h);
+	// the timer runs on waking, two hours after the last request
+	mock.timers.setTime(Date.now() + 2 * 60 * MINUTE);
+	await elapse(h, 0);
+	await elapse(h, PING_AFTER);
+	assert.equal(pings(h).length, 0);
+});
+
 test('leaves other providers to pi', async () => {
 	await using h = await start({ provider: 'faux' });
 	h.respond(reply('one'), reply('.'));

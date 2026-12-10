@@ -4,8 +4,12 @@ import { scoped } from '#lib/session-scope';
 
 const TYPE = 'bridge-keepalive';
 const PROVIDER = 'claude-bridge';
-// Claude Code writes 1-hour cache entries on a Claude subscription; the margin covers starting Claude Code's turn
+// Claude Code writes 1-hour cache entries on a Claude subscription
+const TTL_MS = 60 * 60_000;
+// the margin covers starting Claude Code's turn
 const INTERVAL_MS = 55 * 60_000;
+// a timer later than this, after sleep, finds the cache gone, and a ping would re-write it; pi allows the same
+const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
 // pings draw on the plan's usage limits, so they cover a break rather than a night
 const MAX_IDLE_MS = 4 * 60 * 60_000;
 // pi counts smaller misses as cache breakpoint granularity noise
@@ -57,7 +61,8 @@ export default scoped((pi, scope) => {
 		const at = last.timestamp + INTERVAL_MS;
 		if (at - idleSince > MAX_IDLE_MS) return;
 		timer = setTimeout(() => {
-			if (ctx.isIdle()) pi.sendMessage({ customType: TYPE, content: PROMPT, display: false }, { triggerTurn: true });
+			if (ctx.isIdle() && Date.now() <= at + LATE_MS)
+				pi.sendMessage({ customType: TYPE, content: PROMPT, display: false }, { triggerTurn: true });
 		}, at - Date.now());
 	});
 });

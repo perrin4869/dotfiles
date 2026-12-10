@@ -1,49 +1,18 @@
-import {
-	createFauxCore,
-	fauxAssistantMessage,
-	type SimpleStreamOptions,
-	type StreamFunction,
-} from '@earendil-works/pi-ai';
-import { createProvider } from '@earendil-works/pi-ai/compat';
+import { fauxAssistantMessage } from '@earendil-works/pi-ai';
 import { type CustomEntry, initTheme, keyHint, keyText } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extension, type Harness, type HarnessFaux, type HarnessOptions, startSession, stubTools } from './harness.ts';
+import {
+	extension,
+	type Harness,
+	type HarnessOptions,
+	scriptedFaux,
+	startSession,
+	stubTools,
+	systemMessagesFirst,
+} from './harness.ts';
 
 const TYPE = 'cache-miss-cause';
-
-type Stream = StreamFunction<string, SimpleStreamOptions>;
-
-// moves every system message to the front of the prompt, as pi-claude-bridge does, instead of patching it in place
-const fold =
-	(stream: Stream): Stream =>
-	(model, context, options) =>
-		stream(
-			model,
-			{
-				...context,
-				messages: [
-					...context.messages.filter((m) => m.role === 'system'),
-					...context.messages.filter((m) => m.role !== 'system'),
-				],
-			},
-			options,
-		);
-
-// a scripted model behind a folding provider, so a prompt change re-bills everything after it
-function foldingFaux(): HarnessFaux {
-	const core = createFauxCore({ provider: 'faux' });
-	return {
-		provider: createProvider({
-			id: core.provider,
-			auth: { apiKey: { name: 'Faux', resolve: () => Promise.resolve({ auth: { apiKey: 'test' } }) } },
-			models: core.models,
-			api: { stream: fold(core.stream), streamSimple: fold(core.streamSimple) },
-		}),
-		getModel: (id?: string) => (id === undefined ? core.getModel() : core.getModel(id)),
-		setResponses: (steps) => core.setResponses(steps),
-	};
-}
 
 // a session with a tool its test can turn off between prompts, as an extension that toggles its tools does
 const start = (options: Partial<HarnessOptions> = {}) =>
@@ -72,13 +41,15 @@ const causeEntries = (h: Harness) =>
 const causes = (h: Harness) => causeEntries(h).map((e) => e.data);
 
 test('names the tools that changed when a miss follows a prompt change', async () => {
-	await using h = await start({ faux: foldingFaux() });
+	using faux = scriptedFaux({ transcript: systemMessagesFirst });
+	await using h = await start({ faux });
 	await twoPrompts(h, dropTool(h));
 	assert.deepEqual(causes(h), [{ change: 'tools -optional' }]);
 });
 
 test('says nothing when the prompt did not change', async () => {
-	await using h = await start({ faux: foldingFaux() });
+	using faux = scriptedFaux({ transcript: systemMessagesFirst });
+	await using h = await start({ faux });
 	await twoPrompts(h, () => {});
 	assert.deepEqual(causes(h), []);
 });
@@ -90,7 +61,8 @@ test('says nothing when the provider patches the prompt in place and keeps its c
 });
 
 const rendered = async (cacheMisses: boolean) => {
-	await using h = await start({ faux: foldingFaux(), globalSettings: { notices: { cacheMisses } } });
+	using faux = scriptedFaux({ transcript: systemMessagesFirst });
+	await using h = await start({ faux, globalSettings: { notices: { cacheMisses } } });
 	await twoPrompts(h, dropTool(h));
 	const [entry] = causeEntries(h);
 	assert.ok(entry);

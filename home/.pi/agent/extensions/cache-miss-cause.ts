@@ -58,6 +58,7 @@ export default function (pi: ExtensionAPI) {
 		if (`${previous.provider}/${previous.model}` !== `${message.provider}/${message.model}`) return;
 		// a provider that never reports caching reads nothing from cache on every turn
 		if (previous.usage.cacheRead + previous.usage.cacheWrite === 0) return;
+		// a shorter prompt drops tokens instead of re-billing them, so at most the smaller of the two prompts could be read
 		const missed = Math.min(promptTokens(previous), promptTokens(message)) - message.usage.cacheRead;
 		if (missed > NOISE_FLOOR_TOKENS) pi.appendEntry<Cause>(TYPE, { change: describe(changes) });
 	});

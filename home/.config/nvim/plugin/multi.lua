@@ -25,6 +25,3 @@ map({ 'n', 'x' }, '<c-down>', add_vertical_cursor(1), 'add_cursor_down')
 
 -- Seed a cursor at every occurrence of the word under the cursor.
 map('n', '<C-n>', 'zq*', 'match_add_cursor')
-
--- Place a cursor on each line of the visual selection (`{Visual}Q`).
-map('x', '<leader>m', 'Q', 'add_cursor_per_line')

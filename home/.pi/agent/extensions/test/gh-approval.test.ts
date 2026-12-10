@@ -26,14 +26,15 @@ const CWD = '/nonexistent/pi-test/project';
 async function checkout(remotes: Record<string, string>) {
 	// removes the directory if setting it up fails
 	await using cleanup = new AsyncDisposableStack();
+	// a commit hook run from a worktree inherits GIT_DIR, which would aim the fixture's git and the extension's elsewhere
+	cleanup.use(overrideEnv({ GIT_DIR: undefined, GIT_WORK_TREE: undefined }));
 	const dir = cleanup.use(await mkdtempDisposable(join(tmpdir(), 'gh-approval-')));
 	await execFileAsync('git', ['init', '--quiet', dir.path]);
 	// git holds config.lock while it writes and waits for one another holds, so the adds can overlap
 	await Promise.all(
 		Object.entries(remotes).map(([name, url]) => execFileAsync('git', ['-C', dir.path, 'remote', 'add', name, url])),
 	);
-	cleanup.move();
-	return dir;
+	return Object.assign(cleanup.move(), { path: dir.path });
 }
 
 // set while the session starts, which startSession waits for
@@ -221,6 +222,16 @@ test('takes the URL over the checkout it runs in', async () => {
 	const { prompts } = await ask(['pr', 'comment', 'https://github.com/bob/widgets/pull/3', '--body', 'hi'], {
 		cwd: here.path,
 	});
+	assert.equal(prompts.length, 1);
+	assert.match(prompts.join(''), /^repository: bob\/widgets$/m);
+});
+
+test('reads the checkout it runs in when a worktree commit hook exports GIT_DIR', async () => {
+	// GIT_DIR names a repository of my own, which a post would go to without asking if git followed it
+	await using hooked = await checkout({ origin: 'https://github.com/alice/dotfiles.git' });
+	using gitDir = overrideEnv({ GIT_DIR: join(hooked.path, '.git') });
+	await using here = await checkout({ origin: 'https://github.com/bob/widgets.git' });
+	const { prompts } = await ask(['issue', 'create', '--title', 'T', '--body', 'B'], { cwd: here.path });
 	assert.equal(prompts.length, 1);
 	assert.match(prompts.join(''), /^repository: bob\/widgets$/m);
 });

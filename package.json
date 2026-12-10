@@ -7,8 +7,12 @@
     "home/.pi/agent/extensions"
   ],
   "scripts": {
+    "precheck": "utils/npm_ready",
     "check": "npm run check --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "pretest": "utils/npm_ready",
+    "test": "npm run test --workspaces --if-present",
+    "precommitlint": "utils/npm_ready",
+    "commitlint": "commitlint"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

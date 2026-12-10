@@ -62,6 +62,6 @@ repos:
         pass_filenames: false
       - id: commitlint
         name: commitlint (conventional commits)
-        entry: npx --no-install commitlint --edit
+        entry: npm run --silent commitlint -- --edit
         language: system
         stages: [commit-msg]

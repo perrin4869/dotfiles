@@ -1,0 +1,4 @@
+#!/bin/sh
+
+# npm takes no lock on node_modules, so concurrent scripts install one at a time and the later ones find them installed
+exec flock "$(git rev-parse --git-path npm-ready.lock)" sh -c 'npm ls >/dev/null 2>&1 || npm ci --prefer-offline --no-audit --no-fund'

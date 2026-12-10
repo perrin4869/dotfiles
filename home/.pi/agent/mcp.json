@@ -5,6 +5,19 @@
 			"args": ["--no", "--", "@modelcontextprotocol/server-filesystem", "--read-only", "~"],
 			"cwd": "~/.local/share/mcp",
 			"description": "Search and read files under the home directory, read-only."
+		},
+		"github": {
+			"url": "https://api.githubcopilot.com/mcp/",
+			"exposure": "deferred",
+			"description": "GitHub, read-only: code search, file contents, issues, pull requests.",
+			"headers": {
+				"Authorization": "!echo Bearer $(gh auth token)",
+				"X-MCP-Readonly": "true"
+			},
+			"toolExposure": {
+				"search_code": "direct",
+				"get_file_contents": "direct"
+			}
 		}
 	}
 }

@@ -51,10 +51,10 @@ jobs:
         uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: luajit
-      - name: install luarocks # mason needs luarocks to intall luacheck
+      - name: install luarocks # mason needs luarocks to install luacheck
         uses: leafo/gh-actions-luarocks@v6
       - name: deps
-        uses: awalsh128/cache-apt-pkgs-action@latest
+        uses: awalsh128/cache-apt-pkgs-action@v2
         with:
           packages: stow libglib2.0-dev libmpv-dev dbus-x11 dconf-cli libavformat-dev libclang-22-dev libgpgme-dev
           # libglib2.0-dev libmpv-dev libavformat-dev - mpv-mpris

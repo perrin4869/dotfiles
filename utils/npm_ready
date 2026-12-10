@@ -1,5 +1,4 @@
 #!/bin/sh
 
-# install the npm dependencies when they are missing or stale, as in a fresh worktree, then run the command
-npm ls >/dev/null 2>&1 || npm ci --prefer-offline --no-audit --no-fund || exit
-exec "$@"
+# installs the npm dependencies when they are missing or stale, as in a fresh worktree
+npm ls >/dev/null 2>&1 || npm ci --prefer-offline --no-audit --no-fund

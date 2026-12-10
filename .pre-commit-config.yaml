@@ -56,12 +56,12 @@ repos:
         files: ^home/\.config/nvim/.*\.lua$
       - id: typescript
         name: typescript (tsc, oxlint, oxfmt, node --test)
-        entry: utils/npm_ready sh -c 'npm run --silent check && npm test --silent'
+        entry: sh -c 'npm run --silent check && npm test --silent'
         language: system
         files: ^(home/\.pi/agent/extensions/|PI\.md$|package(-lock)?\.json$|\.ox(lint|fmt)rc\.json$)
         pass_filenames: false
       - id: commitlint
         name: commitlint (conventional commits)
-        entry: utils/npm_ready npx --no-install commitlint --edit
+        entry: npm run --silent commitlint -- --edit
         language: system
         stages: [commit-msg]

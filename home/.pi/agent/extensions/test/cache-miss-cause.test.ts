@@ -3,6 +3,7 @@ import { type CustomEntry, initTheme, keyHint, keyText } from '@earendil-works/p
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+	deactivateTool,
 	extension,
 	type Harness,
 	type HarnessOptions,
@@ -23,10 +24,6 @@ const start = (options: Partial<HarnessOptions> = {}) =>
 		...options,
 	});
 
-// turns the stub tool off through pi's own tool selection, between the two prompts
-const dropTool = (h: Harness) => () =>
-	h.session.setActiveToolsByName(h.session.getActiveToolNames().filter((name) => name !== 'optional'));
-
 // two prompts, the first long enough that losing it from cache is past pi's noise floor
 async function twoPrompts(h: Harness, between: () => void) {
 	h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'));
@@ -43,7 +40,7 @@ const causes = (h: Harness) => causeEntries(h).map((e) => e.data);
 test('names the tools that changed when a miss follows a prompt change', async () => {
 	using faux = scriptedFaux({ transcript: systemMessagesFirst });
 	await using h = await start({ faux });
-	await twoPrompts(h, dropTool(h));
+	await twoPrompts(h, () => deactivateTool(h.session, 'optional'));
 	assert.deepEqual(causes(h), [{ change: 'tools -optional' }]);
 });
 
@@ -56,14 +53,14 @@ test('says nothing when the prompt did not change', async () => {
 
 test('says nothing when the provider patches the prompt in place and keeps its cache', async () => {
 	await using h = await start();
-	await twoPrompts(h, dropTool(h));
+	await twoPrompts(h, () => deactivateTool(h.session, 'optional'));
 	assert.deepEqual(causes(h), []);
 });
 
 const rendered = async (cacheMisses: boolean) => {
 	using faux = scriptedFaux({ transcript: systemMessagesFirst });
 	await using h = await start({ faux, globalSettings: { notices: { cacheMisses } } });
-	await twoPrompts(h, dropTool(h));
+	await twoPrompts(h, () => deactivateTool(h.session, 'optional'));
 	const [entry] = causeEntries(h);
 	assert.ok(entry);
 	// the interactive UI loads a theme before it renders anything

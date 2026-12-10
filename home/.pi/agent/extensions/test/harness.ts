@@ -277,6 +277,10 @@ export function stubTools(...names: string[]): ExtensionFactory {
 	};
 }
 
+// turns a tool off through pi's own tool selection, as an extension that toggles its tools does
+export const deactivateTool = (session: AgentSession, name: string) =>
+	session.setActiveToolsByName(session.getActiveToolNames().filter((active) => active !== name));
+
 export function toolResults(session: AgentSession) {
 	return session.messages.flatMap((m) =>
 		m.role === 'toolResult'

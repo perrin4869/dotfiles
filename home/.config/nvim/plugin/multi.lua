@@ -26,5 +26,10 @@ map({ 'n', 'x' }, '<c-down>', add_vertical_cursor(1), 'add_cursor_down')
 
 -- Leave a cursor on the match under the cursor and step to the next one, so
 -- repeated presses walk the set instead of reseeding it.
-map('n', '<C-n>', '*N1Qn', 'add_match_cursor')
+-- Only act on a word: * raises E348 otherwise, and silent! would let 1Q leave a stray cursor.
+map('n', '<C-n>', function()
+	if vim.fn.expand('<cword>') ~= '' then
+		vim.cmd('normal! *N1Qn')
+	end
+end, 'add_match_cursor')
 map('n', '<C-S-n>', 'zq*', 'add_all_match_cursors')

@@ -9,6 +9,7 @@
   "lastChangelogVersion": "1.5.0",
   "packages": [
     "npm:pi-claude-bridge@0.13.2",
+    "npm:pi-claude-native@0.9.5",
     "npm:pi-web-access@0.48.0",
     "npm:@ldelossa/pi-ide@0.3.0",
     "npm:pi-subagents@0.90.0",

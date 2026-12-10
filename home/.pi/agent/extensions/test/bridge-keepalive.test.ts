@@ -3,6 +3,7 @@ import type { CustomMessageEntry } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import {
+	deactivateTool,
 	extension,
 	type Harness,
 	type HarnessOptions,
@@ -122,7 +123,7 @@ test('stops, and says so, when a ping misses the cache', async () => {
 	h.respond(reply('one'), reply('.'), reply('.'));
 	await firstTurn(h);
 	// a tool turned off while idle changes the start of the prompt the ping sends
-	h.session.setActiveToolsByName(h.session.getActiveToolNames().filter((name) => name !== 'other'));
+	deactivateTool(h.session, 'other');
 	await elapse(h, PING_AFTER);
 	await elapse(h, PING_AFTER);
 	assert.equal(pings(h).length, 1);

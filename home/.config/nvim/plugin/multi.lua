@@ -3,6 +3,7 @@
 local map = require('map').create({
 	desc = 'multicursor',
 })
+local multicursor = vim.api.nvim_create_namespace('nvim.multicursor')
 
 -- Leave a cursor at the current position and move to the line above/below,
 -- so repeated presses extend a column of cursors (à la Sublime/VSCode).
@@ -15,7 +16,7 @@ local function add_vertical_cursor(dir)
 		if target < 1 or target > vim.api.nvim_buf_line_count(buf) then
 			return
 		end
-		vim.api.nvim_mcursor(buf, cursor)
+		vim.api.nvim_buf_set_extmark(buf, multicursor, cursor[1] - 1, cursor[2], {})
 		vim.api.nvim_win_set_cursor(win, { target, cursor[2] })
 	end
 end

@@ -1,4 +1,4 @@
-"syntax highlightning
+"syntax highlighting
 syntax on
 filetype plugin indent on
 
@@ -6,7 +6,7 @@ filetype plugin indent on
 set nu
 " set rnu
 
-" get the current line highlighed
+" get the current line highlighted
 set cul " set cursorline
 
 "remove vi compatibility
@@ -112,6 +112,10 @@ no <s-up> ddkP
 " nnoremap <C-f> <C-f>zz
 " nnoremap <C-b> <C-b>zz
 set scrolloff=999 " this is more reliable than calling zz after move operations
+" 'scrolloff' alone stops centering at the last screen; Nvim 0.13 and Vim 9.2 keep it centered there too
+if exists('+scrolloffpad')
+  set scrolloffpad=1
+endif
 
 " https://stackoverflow.com/questions/8316139/how-to-set-the-default-to-unfolded-when-you-open-a-file
 set foldlevelstart=99
@@ -152,7 +156,7 @@ endfu
 
 nmap <silent><expr> <leader>cf CopyCurrentFileToClipboard()
 
-"Custom commads
+"Custom commands
 command -bang Q qall<bang>
 
 " Run xrdb whenever Xdefaults or Xresources are updated.

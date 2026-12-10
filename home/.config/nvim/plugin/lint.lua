@@ -69,7 +69,7 @@ vim.api.nvim_create_autocmd('FileType', {
 	pattern = pattern,
 	callback = function(args)
 		vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'TextChanged' }, {
-			buffer = args.buf,
+			buf = args.buf,
 			callback = yall.with('lint')(function()
 				require('lint').try_lint(nil, { filter = configured })
 			end),

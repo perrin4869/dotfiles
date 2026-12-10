@@ -63,17 +63,13 @@ jobs:
           # libgpgme-dev - yubikey-touch-detector
           version: 1.0
       - name: install yq # needed for the mason registry to work locally (https://github.com/williamboman/mason.nvim/pull/1457)
-        uses: mikefarah/yq@master
+        uses: mikefarah/yq@v4.54.3
       - name: install neovim
         uses: rhysd/action-setup-vim@v1
         with:
           # apt neovim is too old
           neovim: true
-          version: v0.12.6
-          # currently broken because of `-` mapping conflict between oil vs nvim.dir
-          # https://github.com/neovim/neovim/pull/40531
-          # will probably have to disable the `unique` flag for oil.nvim
-          # version: nightly
+          version: v0.13.0
         env:
           # /tmp is on a separate device on ubuntu-26.04, causing EXDEV on rename
           # https://github.com/rhysd/action-setup-vim/issues/80

@@ -34,8 +34,7 @@ async function checkout(remotes: Record<string, string>) {
 	await Promise.all(
 		Object.entries(remotes).map(([name, url]) => execFileAsync('git', ['-C', dir.path, 'remote', 'add', name, url])),
 	);
-	const held = cleanup.move();
-	return { path: dir.path, [Symbol.asyncDispose]: () => held.disposeAsync() };
+	return Object.assign(cleanup.move(), { path: dir.path });
 }
 
 // set while the session starts, which startSession waits for

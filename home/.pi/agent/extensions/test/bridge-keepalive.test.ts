@@ -6,10 +6,9 @@ import {
 	type StreamFunction,
 } from '@earendil-works/pi-ai';
 import { createProvider } from '@earendil-works/pi-ai/compat';
-import type { CustomMessageEntry, ExtensionAPI } from '@earendil-works/pi-coding-agent';
+import type { CustomMessageEntry } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import { Type } from 'typebox';
 import {
 	extension,
 	type Harness,
@@ -62,26 +61,17 @@ async function start(options: Partial<HarnessOptions> = {}) {
 	// faux streams without timers, so only the extension's ping waits on the mocked clock
 	mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2026, 11, 11) });
 	stack.defer(() => mock.timers.reset());
-	let api: ExtensionAPI | undefined;
 	const notices: string[] = [];
 	const { session, respond } = stack.use(
 		await startSession({
 			extensions: [extension('bridge-keepalive')],
-			factories: [stubTools('other'), (pi) => void (api = pi)],
+			factories: [stubTools('other')],
 			provider: 'claude-bridge',
 			ui: { notify: (message) => void notices.push(message) },
 			...options,
 		}),
 	);
-	const addTool = () =>
-		api?.registerTool({
-			name: 'late',
-			label: 'late',
-			description: 'late',
-			parameters: Type.Object({}),
-			execute: () => Promise.resolve({ content: [], details: {} }),
-		});
-	return Object.assign(stack.move(), { session, respond, notices, addTool });
+	return Object.assign(stack.move(), { session, respond, notices });
 }
 
 const pings = (h: Harness) =>
@@ -168,8 +158,8 @@ test('stops, and says so, when a ping misses the cache', async () => {
 	await using h = await start({ faux: foldingFaux('claude-bridge') });
 	h.respond(reply('one'), reply('.'), reply('.'));
 	await firstTurn(h);
-	// a tool registered while idle changes the start of the prompt the ping sends
-	h.addTool();
+	// a tool turned off while idle changes the start of the prompt the ping sends
+	h.session.setActiveToolsByName(h.session.getActiveToolNames().filter((name) => name !== 'other'));
 	await elapse(h, PING_AFTER);
 	await elapse(h, PING_AFTER);
 	assert.equal(pings(h).length, 1);

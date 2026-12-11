@@ -120,29 +120,13 @@ function settingsStorage(files: Record<'global' | 'project', object>): SettingsS
 
 type Stream = StreamFunction<string, SimpleStreamOptions>;
 
-// pi-claude-bridge folds system messages into one leading prompt, so a prompt change re-bills everything after it
-export const systemMessagesFirst =
-	(stream: Stream): Stream =>
-	(model, context, options) =>
-		stream(
-			model,
-			{
-				...context,
-				messages: [
-					...context.messages.filter((m) => m.role === 'system'),
-					...context.messages.filter((m) => m.role !== 'system'),
-				],
-			},
-			options,
-		);
-
 // A scripted model that also serves pi-ai's global completion functions (complete, completeSimple), which
 // extensions such as pi-memory call directly; pi-ai resolves those through a registry only this constructor fills.
 export function scriptedFaux(
 	options: {
 		provider?: string;
 		models?: FauxModelDefinition[];
-		// wraps the scripted model's stream functions, such as systemMessagesFirst
+		// wraps the scripted model's stream functions, e.g. to change what it receives
 		wrapStream?: (stream: Stream) => Stream;
 	} = {},
 ): HarnessFaux & Disposable {

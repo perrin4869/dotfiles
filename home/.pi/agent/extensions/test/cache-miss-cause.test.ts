@@ -1,4 +1,4 @@
-import { fauxAssistantMessage } from '@earendil-works/pi-ai';
+import { fauxAssistantMessage, type SimpleStreamOptions, type StreamFunction } from '@earendil-works/pi-ai';
 import { type CustomEntry, initTheme, keyHint, keyText } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -10,10 +10,27 @@ import {
 	scriptedFaux,
 	startSession,
 	stubTools,
-	systemMessagesFirst,
 } from './harness.ts';
 
 const TYPE = 'cache-miss-cause';
+
+type Stream = StreamFunction<string, SimpleStreamOptions>;
+
+// pi-claude-bridge folds system messages into one leading prompt, so a prompt change re-bills everything after it
+const systemMessagesFirst =
+	(stream: Stream): Stream =>
+	(model, context, options) =>
+		stream(
+			model,
+			{
+				...context,
+				messages: [
+					...context.messages.filter((m) => m.role === 'system'),
+					...context.messages.filter((m) => m.role !== 'system'),
+				],
+			},
+			options,
+		);
 
 // a session with a tool its test can turn off between prompts, as an extension that toggles its tools does
 const start = (options: Partial<HarnessOptions> = {}) =>

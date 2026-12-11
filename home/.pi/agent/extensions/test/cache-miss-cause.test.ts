@@ -38,14 +38,14 @@ const causeEntries = (h: Harness) =>
 const causes = (h: Harness) => causeEntries(h).map((e) => e.data);
 
 test('names the tools that changed when a miss follows a prompt change', async () => {
-	using faux = scriptedFaux({ transcript: systemMessagesFirst });
+	using faux = scriptedFaux({ wrapStream: systemMessagesFirst });
 	await using h = await start({ faux });
 	await twoPrompts(h, () => deactivateTool(h.session, 'optional'));
 	assert.deepEqual(causes(h), [{ change: 'tools -optional' }]);
 });
 
 test('says nothing when the prompt did not change', async () => {
-	using faux = scriptedFaux({ transcript: systemMessagesFirst });
+	using faux = scriptedFaux({ wrapStream: systemMessagesFirst });
 	await using h = await start({ faux });
 	await twoPrompts(h, () => {});
 	assert.deepEqual(causes(h), []);
@@ -58,7 +58,7 @@ test('says nothing when the provider patches the prompt in place and keeps its c
 });
 
 const rendered = async (cacheMisses: boolean) => {
-	using faux = scriptedFaux({ transcript: systemMessagesFirst });
+	using faux = scriptedFaux({ wrapStream: systemMessagesFirst });
 	await using h = await start({ faux, globalSettings: { notices: { cacheMisses } } });
 	await twoPrompts(h, () => deactivateTool(h.session, 'optional'));
 	const [entry] = causeEntries(h);

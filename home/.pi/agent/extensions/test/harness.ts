@@ -9,7 +9,6 @@ import {
 	InMemoryModelsStore,
 	type SimpleStreamOptions,
 	type StreamFunction,
-	type TranscriptContext,
 } from '@earendil-works/pi-ai';
 import { createProvider, registerApiProvider, unregisterApiProviders } from '@earendil-works/pi-ai/compat';
 import {
@@ -122,13 +121,20 @@ function settingsStorage(files: Record<'global' | 'project', object>): SettingsS
 type Stream = StreamFunction<string, SimpleStreamOptions>;
 
 // pi-claude-bridge folds system messages into one leading prompt, so a prompt change re-bills everything after it
-export const systemMessagesFirst = (context: TranscriptContext): TranscriptContext => ({
-	...context,
-	messages: [
-		...context.messages.filter((m) => m.role === 'system'),
-		...context.messages.filter((m) => m.role !== 'system'),
-	],
-});
+export const systemMessagesFirst =
+	(stream: Stream): Stream =>
+	(model, context, options) =>
+		stream(
+			model,
+			{
+				...context,
+				messages: [
+					...context.messages.filter((m) => m.role === 'system'),
+					...context.messages.filter((m) => m.role !== 'system'),
+				],
+			},
+			options,
+		);
 
 // A scripted model that also serves pi-ai's global completion functions (complete, completeSimple), which
 // extensions such as pi-memory call directly; pi-ai resolves those through a registry only this constructor fills.
@@ -136,17 +142,13 @@ export function scriptedFaux(
 	options: {
 		provider?: string;
 		models?: FauxModelDefinition[];
-		// what the scripted model receives instead of pi's transcript, such as systemMessagesFirst
-		transcript?: (context: TranscriptContext) => TranscriptContext;
+		// wraps the scripted model's stream functions, such as systemMessagesFirst
+		wrapStream?: (stream: Stream) => Stream;
 	} = {},
 ): HarnessFaux & Disposable {
 	const core = createFauxCore({ provider: options.provider ?? 'faux', models: options.models });
-	const { transcript = (context) => context } = options;
-	const receiving =
-		(stream: Stream): Stream =>
-		(model, context, streamOptions) =>
-			stream(model, transcript(context), streamOptions);
-	const api = { stream: receiving(core.stream), streamSimple: receiving(core.streamSimple) };
+	const { wrapStream = (stream) => stream } = options;
+	const api = { stream: wrapStream(core.stream), streamSimple: wrapStream(core.streamSimple) };
 	const provider = createProvider({
 		id: core.provider,
 		auth: { apiKey: { name: 'Faux', resolve: () => Promise.resolve({ auth: { apiKey: 'test' } }) } },

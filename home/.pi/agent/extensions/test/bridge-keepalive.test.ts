@@ -118,7 +118,7 @@ test('blocks tools in a ping', async () => {
 });
 
 test('stops, and says so, when a ping misses the cache', async () => {
-	using faux = scriptedFaux({ provider: 'claude-bridge', transcript: systemMessagesFirst });
+	using faux = scriptedFaux({ provider: 'claude-bridge', wrapStream: systemMessagesFirst });
 	await using h = await start({ faux });
 	h.respond(reply('one'), reply('.'), reply('.'));
 	await firstTurn(h);

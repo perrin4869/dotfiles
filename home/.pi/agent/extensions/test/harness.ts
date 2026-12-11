@@ -7,6 +7,8 @@ import {
 	type FauxResponseStep,
 	InMemoryCredentialStore,
 	InMemoryModelsStore,
+	type SimpleStreamOptions,
+	type StreamFunction,
 } from '@earendil-works/pi-ai';
 import { createProvider, registerApiProvider, unregisterApiProviders } from '@earendil-works/pi-ai/compat';
 import {
@@ -116,20 +118,45 @@ function settingsStorage(files: Record<'global' | 'project', object>): SettingsS
 	};
 }
 
+type Stream = StreamFunction<string, SimpleStreamOptions>;
+
+// pi-claude-bridge folds system messages into one leading prompt, so a prompt change re-bills everything after it
+export const systemMessagesFirst =
+	(stream: Stream): Stream =>
+	(model, context, options) =>
+		stream(
+			model,
+			{
+				...context,
+				messages: [
+					...context.messages.filter((m) => m.role === 'system'),
+					...context.messages.filter((m) => m.role !== 'system'),
+				],
+			},
+			options,
+		);
+
 // A scripted model that also serves pi-ai's global completion functions (complete, completeSimple), which
 // extensions such as pi-memory call directly; pi-ai resolves those through a registry only this constructor fills.
 export function scriptedFaux(
-	options: { provider?: string; models?: FauxModelDefinition[] } = {},
+	options: {
+		provider?: string;
+		models?: FauxModelDefinition[];
+		// wraps the scripted model's stream functions, such as systemMessagesFirst
+		wrapStream?: (stream: Stream) => Stream;
+	} = {},
 ): HarnessFaux & Disposable {
 	const core = createFauxCore({ provider: options.provider ?? 'faux', models: options.models });
+	const { wrapStream = (stream) => stream } = options;
+	const api = { stream: wrapStream(core.stream), streamSimple: wrapStream(core.streamSimple) };
 	const provider = createProvider({
 		id: core.provider,
 		auth: { apiKey: { name: 'Faux', resolve: () => Promise.resolve({ auth: { apiKey: 'test' } }) } },
 		models: core.models,
-		api: { stream: core.stream, streamSimple: core.streamSimple },
+		api,
 	});
 	// the API id is unique per core, so disposing one scripted model never unregisters another's
-	registerApiProvider({ api: core.api, stream: core.stream, streamSimple: core.streamSimple }, core.api);
+	registerApiProvider({ api: core.api, ...api }, core.api);
 	return {
 		provider,
 		getModel: (id?: string) => (id === undefined ? core.getModel() : core.getModel(id)),
@@ -251,6 +278,10 @@ export function stubTools(...names: string[]): ExtensionFactory {
 		}
 	};
 }
+
+// turns a tool off through pi's own tool selection, as an extension that toggles its tools does
+export const deactivateTool = (session: AgentSession, name: string) =>
+	session.setActiveToolsByName(session.getActiveToolNames().filter((active) => active !== name));
 
 export function toolResults(session: AgentSession) {
 	return session.messages.flatMap((m) =>

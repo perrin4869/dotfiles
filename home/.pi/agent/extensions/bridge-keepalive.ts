@@ -30,8 +30,7 @@ export default scoped((pi, scope) => {
 	// when the last turn of your own ended, which bounds how long pings go on
 	let idleSince = 0;
 	let pinging = false;
-	const stop = () => clearTimeout(timer);
-	scope.defer(stop);
+	const stop = scope.defer(() => clearTimeout(timer));
 
 	pi.on('before_agent_start', (event) => {
 		stop();

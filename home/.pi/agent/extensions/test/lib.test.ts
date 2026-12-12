@@ -23,7 +23,7 @@ test('describeErrors is empty for valid settings', () => {
 	assert.equal(describeErrors('demo', Type.Object({ enabled: Type.Boolean() }), { enabled: true }), '');
 });
 
-test('scoped releases what a session holds when it ends, last first', async () => {
+test('scoped releases what a session holds when it ends, last first, and hands each cleanup back', async () => {
 	const released: string[] = [];
 	const release = (name: string) => () => {
 		released.push(name);
@@ -32,7 +32,8 @@ test('scoped releases what a session holds when it ends, last first', async () =
 		await using harness = await startSession({
 			factories: [
 				scoped((_pi, scope) => {
-					scope.defer(release('first'));
+					const first = release('first');
+					assert.equal(scope.defer(first), first);
 					scope.defer(release('second'));
 				}),
 			],

@@ -115,6 +115,17 @@ set scrolloff=999 " this is more reliable than calling zz after move operations
 " 'scrolloff' alone stops centering at the last screen; Nvim 0.13 and Vim 9.2 keep it centered there too
 if exists('+scrolloffpad')
   set scrolloffpad=1
+  " a terminal's cursor sits on the last line, where padding keeps the output centred and scrolling on every line;
+  " Vim spells the event TerminalWinOpen, Neovim TermOpen
+  augroup terminal_scrolloffpad
+    autocmd!
+    if exists('##TerminalWinOpen')
+      autocmd TerminalWinOpen * setlocal scrolloffpad=0
+    endif
+    if exists('##TermOpen')
+      autocmd TermOpen * setlocal scrolloffpad=0
+    endif
+  augroup END
 endif
 
 " https://stackoverflow.com/questions/8316139/how-to-set-the-default-to-unfolded-when-you-open-a-file

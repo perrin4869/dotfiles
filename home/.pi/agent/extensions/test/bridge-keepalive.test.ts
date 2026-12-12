@@ -1,59 +1,21 @@
-import {
-	createFauxCore,
-	fauxAssistantMessage,
-	fauxToolCall,
-	type SimpleStreamOptions,
-	type StreamFunction,
-} from '@earendil-works/pi-ai';
-import { createProvider } from '@earendil-works/pi-ai/compat';
-import type { CustomMessageEntry, ExtensionAPI } from '@earendil-works/pi-coding-agent';
+import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+import type { CustomMessageEntry } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import { Type } from 'typebox';
 import {
+	deactivateTool,
 	extension,
 	type Harness,
-	type HarnessFaux,
 	type HarnessOptions,
+	scriptedFaux,
 	startSession,
 	stubTools,
+	systemMessagesFirst,
 	toolResults,
 } from './harness.ts';
 
 const MINUTE = 60_000;
 const PING_AFTER = 55 * MINUTE;
-
-type Stream = StreamFunction<string, SimpleStreamOptions>;
-
-// moves every system message to the front of the prompt, as pi-claude-bridge does, so a prompt change misses the cache
-const fold =
-	(stream: Stream): Stream =>
-	(model, context, options) =>
-		stream(
-			model,
-			{
-				...context,
-				messages: [
-					...context.messages.filter((m) => m.role === 'system'),
-					...context.messages.filter((m) => m.role !== 'system'),
-				],
-			},
-			options,
-		);
-
-function foldingFaux(provider: string): HarnessFaux {
-	const core = createFauxCore({ provider });
-	return {
-		provider: createProvider({
-			id: core.provider,
-			auth: { apiKey: { name: 'Faux', resolve: () => Promise.resolve({ auth: { apiKey: 'test' } }) } },
-			models: core.models,
-			api: { stream: fold(core.stream), streamSimple: fold(core.streamSimple) },
-		}),
-		getModel: (id?: string) => (id === undefined ? core.getModel() : core.getModel(id)),
-		setResponses: (steps) => core.setResponses(steps),
-	};
-}
 
 // a session on a scripted provider named like the bridge, with the clock under the test's control
 async function start(options: Partial<HarnessOptions> = {}) {
@@ -62,26 +24,17 @@ async function start(options: Partial<HarnessOptions> = {}) {
 	// faux streams without timers, so only the extension's ping waits on the mocked clock
 	mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2026, 11, 11) });
 	stack.defer(() => mock.timers.reset());
-	let api: ExtensionAPI | undefined;
 	const notices: string[] = [];
 	const { session, respond } = stack.use(
 		await startSession({
 			extensions: [extension('bridge-keepalive')],
-			factories: [stubTools('other'), (pi) => void (api = pi)],
+			factories: [stubTools('other')],
 			provider: 'claude-bridge',
 			ui: { notify: (message) => void notices.push(message) },
 			...options,
 		}),
 	);
-	const addTool = () =>
-		api?.registerTool({
-			name: 'late',
-			label: 'late',
-			description: 'late',
-			parameters: Type.Object({}),
-			execute: () => Promise.resolve({ content: [], details: {} }),
-		});
-	return Object.assign(stack.move(), { session, respond, notices, addTool });
+	return Object.assign(stack.move(), { session, respond, notices });
 }
 
 const pings = (h: Harness) =>
@@ -165,11 +118,12 @@ test('blocks tools in a ping', async () => {
 });
 
 test('stops, and says so, when a ping misses the cache', async () => {
-	await using h = await start({ faux: foldingFaux('claude-bridge') });
+	using faux = scriptedFaux({ provider: 'claude-bridge', wrapStream: systemMessagesFirst });
+	await using h = await start({ faux });
 	h.respond(reply('one'), reply('.'), reply('.'));
 	await firstTurn(h);
-	// a tool registered while idle changes the start of the prompt the ping sends
-	h.addTool();
+	// a tool turned off while idle changes the start of the prompt the ping sends
+	deactivateTool(h.session, 'other');
 	await elapse(h, PING_AFTER);
 	await elapse(h, PING_AFTER);
 	assert.equal(pings(h).length, 1);

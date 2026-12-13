@@ -45,7 +45,6 @@ export default scoped((pi, scope) => {
 				terminate: true,
 			}));
 	});
-	pi.on('model_select', stop);
 
 	pi.on('agent_settled', ({ aborted }, ctx) => {
 		const pinged = unblockTools !== undefined;
@@ -62,7 +61,9 @@ export default scoped((pi, scope) => {
 		const at = last.timestamp + INTERVAL_MS;
 		if (at - idleSince > MAX_IDLE_MS) return;
 		timer = setTimeout(() => {
-			if (ctx.isIdle() && Date.now() <= at + LATE_MS)
+			// the cache belongs to the model that wrote it; switching away and back keeps it
+			const model = ctx.model && `${ctx.model.provider}/${ctx.model.id}`;
+			if (ctx.isIdle() && model === `${last.provider}/${last.model}` && Date.now() <= at + LATE_MS)
 				pi.sendMessage({ customType: TYPE, content: PROMPT, display: false }, { triggerTurn: true });
 		}, at - Date.now());
 	});

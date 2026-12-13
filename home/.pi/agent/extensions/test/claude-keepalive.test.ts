@@ -109,6 +109,26 @@ test('pings on claude-native too', async () => {
 	assert.equal(pings(h).length, 1);
 });
 
+// a session on two bridge models, switched with no message sent in between
+async function switching(...ids: string[]) {
+	const h = await start({ models: [{ id: 'opus' }, { id: 'sonnet' }], model: 'opus' });
+	h.respond(reply('one'), reply('.'));
+	await firstTurn(h);
+	for (const id of ids) await h.session.setModel(h.session.modelRuntime.getModel('claude-bridge', id)!);
+	await elapse(h, PING_AFTER);
+	return h;
+}
+
+test('pings after switching to another model and back', async () => {
+	await using h = await switching('sonnet', 'opus');
+	assert.equal(pings(h).length, 1);
+});
+
+test('leaves the cache alone while another model is selected', async () => {
+	await using h = await switching('sonnet');
+	assert.equal(pings(h).length, 0);
+});
+
 test('leaves other providers to pi', async () => {
 	await using h = await start({ provider: 'faux' });
 	h.respond(reply('one'), reply('.'));

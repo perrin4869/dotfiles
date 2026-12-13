@@ -2,7 +2,7 @@ import type { SystemMessage } from '@earendil-works/pi-ai';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { Text } from '@earendil-works/pi-tui';
 import { missedCache } from '#lib/cache';
-import { assistantBefore } from '#lib/session';
+import { type AssistantEntry, isAssistant } from '#lib/session';
 
 const TYPE = 'cache-miss-cause';
 
@@ -39,7 +39,7 @@ export default function (pi: ExtensionAPI) {
 		const branch = ctx.sessionManager.getBranch();
 		// searched from the end, so a turn costs the entries since the previous response, not the whole session
 		const at = branch.findLastIndex((e) => e.id === messageEntryId);
-		const previousEntry = assistantBefore(branch, at);
+		const previousEntry = branch.findLast((e, i): e is AssistantEntry => i < at && isAssistant(e));
 		if (!previousEntry) return;
 		const since = branch.slice(branch.lastIndexOf(previousEntry) + 1, at);
 		// pi counts no miss across these, the context legitimately changed

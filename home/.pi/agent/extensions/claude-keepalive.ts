@@ -1,5 +1,7 @@
+import type { AssistantMessage } from '@earendil-works/pi-ai';
+import type { SessionEntry } from '@earendil-works/pi-coding-agent';
 import { missedCache } from '#lib/cache';
-import { assistantBefore } from '#lib/session';
+import { isAssistant } from '#lib/session';
 import { scoped } from '#lib/session-scope';
 
 const TYPE = 'claude-keepalive';
@@ -13,6 +15,16 @@ const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
 // pings draw on the plan's usage limits, so they cover a break rather than a night
 const MAX_IDLE_MS = 4 * 60 * 60_000;
 const PROMPT = 'Prompt cache keep-alive: reply with "." only, and do not use tools.';
+
+// the last two responses on the branch, newest first, searched from the end
+function lastTwoResponses(branch: SessionEntry[]) {
+	const responses: AssistantMessage[] = [];
+	for (let i = branch.length - 1; i >= 0 && responses.length < 2; i--) {
+		const entry = branch[i];
+		if (isAssistant(entry)) responses.push(entry.message);
+	}
+	return responses;
+}
 
 // Claude Code keeps the prompt cache for an hour, but pi stops warming 30 idle minutes after a run, before its
 // 54-minute refresh, and the bridge ignores the refresh's one-token cap. A hidden turn shortly before expiry keeps it.
@@ -40,11 +52,8 @@ export default scoped((pi, scope) => {
 		unblockTools?.();
 		unblockTools = undefined;
 		if (aborted || !PROVIDERS.has(ctx.model?.provider ?? '')) return;
-		const branch = ctx.sessionManager.getBranch();
-		const lastEntry = assistantBefore(branch, branch.length);
-		if (!lastEntry) return;
-		const last = lastEntry.message;
-		const previous = assistantBefore(branch, branch.lastIndexOf(lastEntry))?.message;
+		const [last, previous] = lastTwoResponses(ctx.sessionManager.getBranch());
+		if (!last) return;
 		if (!pinged) idleSince = last.timestamp;
 		else if (previous && missedCache(previous, last)) {
 			ctx.ui.notify('claude-keepalive: a ping missed the prompt cache, so pings stop until your next turn', 'warning');

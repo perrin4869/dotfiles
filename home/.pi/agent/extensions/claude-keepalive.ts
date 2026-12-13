@@ -29,21 +29,25 @@ export default scoped((pi, scope) => {
 	let timer: NodeJS.Timeout | undefined;
 	// when the last turn of your own ended, which bounds how long pings go on
 	let idleSince = 0;
-	let pinging = false;
+	// set while a ping runs: it removes the handler that blocks the ping's tools
+	let unblockTools: (() => void) | undefined;
 	const stop = scope.defer(() => clearTimeout(timer));
 
 	pi.on('before_agent_start', (event) => {
 		stop();
-		pinging = event.messageType === 'custom' && event.message.customType === TYPE;
+		if (event.messageType === 'custom' && event.message.customType === TYPE)
+			unblockTools = pi.on('tool_call', () => ({
+				block: true,
+				reason: 'tools are off in a cache keep-alive turn',
+				terminate: true,
+			}));
 	});
-	pi.on('tool_call', () =>
-		pinging ? { block: true, reason: 'tools are off in a cache keep-alive turn', terminate: true } : undefined,
-	);
 	pi.on('model_select', stop);
 
 	pi.on('agent_settled', ({ aborted }, ctx) => {
-		const pinged = pinging;
-		pinging = false;
+		const pinged = unblockTools !== undefined;
+		unblockTools?.();
+		unblockTools = undefined;
 		if (aborted || !PROVIDERS.has(ctx.model?.provider ?? '')) return;
 		const answers = ctx.sessionManager.getBranch().filter(isAssistant);
 		const last = answers.at(-1)?.message;

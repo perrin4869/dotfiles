@@ -125,6 +125,20 @@ test('blocks tools in a ping', async () => {
 	assert.deepEqual(toolResults(h.session), [{ isError: true, text: 'tools are off in a cache keep-alive turn' }]);
 });
 
+test('lets your own turn after a ping use tools again', async () => {
+	await using h = await start();
+	h.respond(
+		reply('one'),
+		reply('.'),
+		fauxAssistantMessage(fauxToolCall('other', {}), { stopReason: 'toolUse' }),
+		reply('done'),
+	);
+	await firstTurn(h);
+	await elapse(h, PING_AFTER);
+	await h.session.prompt('back');
+	assert.deepEqual(toolResults(h.session), [{ isError: false, text: 'ran' }]);
+});
+
 test('stops, and says so, when a ping misses the cache', async () => {
 	using faux = scriptedFaux({ provider: 'claude-bridge', wrapStream: systemMessagesFirst });
 	await using h = await start({ faux });

@@ -23,7 +23,7 @@ async function start(options: Partial<HarnessOptions> = {}) {
 	await using stack = new AsyncDisposableStack();
 	// faux streams without timers, so only the extension's ping waits on the mocked clock
 	mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2026, 11, 11) });
-	stack.defer(() => mock.timers.reset());
+	stack.use(mock.timers);
 	const notices: string[] = [];
 	const { session, respond } = stack.use(
 		await startSession({

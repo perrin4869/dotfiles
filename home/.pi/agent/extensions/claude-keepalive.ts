@@ -1,5 +1,5 @@
-import type { AssistantMessage } from '@earendil-works/pi-ai';
-import type { SessionEntry, SessionMessageEntry } from '@earendil-works/pi-coding-agent';
+import { missedCache } from '#lib/cache';
+import { assistantBefore } from '#lib/session';
 import { scoped } from '#lib/session-scope';
 
 const TYPE = 'claude-keepalive';
@@ -12,16 +12,7 @@ const INTERVAL_MS = 55 * 60_000;
 const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
 // pings draw on the plan's usage limits, so they cover a break rather than a night
 const MAX_IDLE_MS = 4 * 60 * 60_000;
-// pi counts smaller misses as cache breakpoint granularity noise
-const NOISE_FLOOR_TOKENS = 1024;
 const PROMPT = 'Prompt cache keep-alive: reply with "." only, and do not use tools.';
-
-type AssistantEntry = SessionMessageEntry & { message: AssistantMessage };
-
-const isAssistant = (entry: SessionEntry): entry is AssistantEntry =>
-	entry.type === 'message' && entry.message.role === 'assistant';
-
-const promptTokens = ({ usage }: AssistantMessage) => usage.input + usage.cacheRead + usage.cacheWrite;
 
 // Claude Code keeps the prompt cache for an hour, but pi stops warming 30 idle minutes after a run, before its
 // 54-minute refresh, and the bridge ignores the refresh's one-token cap. A hidden turn shortly before expiry keeps it.
@@ -49,15 +40,13 @@ export default scoped((pi, scope) => {
 		unblockTools?.();
 		unblockTools = undefined;
 		if (aborted || !PROVIDERS.has(ctx.model?.provider ?? '')) return;
-		const answers = ctx.sessionManager.getBranch().filter(isAssistant);
-		const last = answers.at(-1)?.message;
-		const previous = answers.at(-2)?.message;
-		if (!last) return;
+		const branch = ctx.sessionManager.getBranch();
+		const lastEntry = assistantBefore(branch, branch.length);
+		if (!lastEntry) return;
+		const last = lastEntry.message;
+		const previous = assistantBefore(branch, branch.lastIndexOf(lastEntry))?.message;
 		if (!pinged) idleSince = last.timestamp;
-		else if (
-			previous &&
-			Math.min(promptTokens(previous), promptTokens(last)) - last.usage.cacheRead > NOISE_FLOOR_TOKENS
-		) {
+		else if (previous && missedCache(previous, last)) {
 			ctx.ui.notify('claude-keepalive: a ping missed the prompt cache, so pings stop until your next turn', 'warning');
 			return;
 		}

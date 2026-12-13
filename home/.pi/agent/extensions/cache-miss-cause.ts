@@ -1,19 +1,12 @@
-import type { AssistantMessage, SystemMessage } from '@earendil-works/pi-ai';
-import type { ExtensionAPI, SessionEntry, SessionMessageEntry } from '@earendil-works/pi-coding-agent';
+import type { SystemMessage } from '@earendil-works/pi-ai';
+import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { Text } from '@earendil-works/pi-tui';
+import { missedCache } from '#lib/cache';
+import { assistantBefore } from '#lib/session';
 
 const TYPE = 'cache-miss-cause';
-// pi counts smaller misses as cache breakpoint granularity noise
-const NOISE_FLOOR_TOKENS = 1024;
 
 type Cause = { change: string };
-
-const promptTokens = ({ usage }: AssistantMessage) => usage.input + usage.cacheRead + usage.cacheWrite;
-
-type AssistantEntry = SessionMessageEntry & { message: AssistantMessage };
-
-const isAssistant = (entry: SessionEntry): entry is AssistantEntry =>
-	entry.type === 'message' && entry.message.role === 'assistant';
 
 const listed = (label: string, items: string[]) => (items.length > 0 ? [`${label} ${items.join(', ')}`] : []);
 
@@ -46,7 +39,7 @@ export default function (pi: ExtensionAPI) {
 		const branch = ctx.sessionManager.getBranch();
 		// searched from the end, so a turn costs the entries since the previous response, not the whole session
 		const at = branch.findLastIndex((e) => e.id === messageEntryId);
-		const previousEntry = branch.findLast((e, i): e is AssistantEntry => i < at && isAssistant(e));
+		const previousEntry = assistantBefore(branch, at);
 		if (!previousEntry) return;
 		const since = branch.slice(branch.lastIndexOf(previousEntry) + 1, at);
 		// pi counts no miss across these, the context legitimately changed
@@ -58,8 +51,6 @@ export default function (pi: ExtensionAPI) {
 		if (`${previous.provider}/${previous.model}` !== `${message.provider}/${message.model}`) return;
 		// a provider that never reports caching reads nothing from cache on every turn
 		if (previous.usage.cacheRead + previous.usage.cacheWrite === 0) return;
-		// a shorter prompt drops tokens instead of re-billing them, so at most the smaller of the two prompts could be read
-		const missed = Math.min(promptTokens(previous), promptTokens(message)) - message.usage.cacheRead;
-		if (missed > NOISE_FLOOR_TOKENS) pi.appendEntry<Cause>(TYPE, { change: describe(changes) });
+		if (missedCache(previous, message)) pi.appendEntry<Cause>(TYPE, { change: describe(changes) });
 	});
 }

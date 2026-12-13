@@ -27,7 +27,7 @@ async function start(options: Partial<HarnessOptions> = {}) {
 	const notices: string[] = [];
 	const { session, respond } = stack.use(
 		await startSession({
-			extensions: [extension('bridge-keepalive')],
+			extensions: [extension('claude-keepalive')],
 			factories: [stubTools('other')],
 			provider: 'claude-bridge',
 			ui: { notify: (message) => void notices.push(message) },
@@ -40,7 +40,7 @@ async function start(options: Partial<HarnessOptions> = {}) {
 const pings = (h: Harness) =>
 	h.session.sessionManager
 		.getEntries()
-		.filter((e): e is CustomMessageEntry => e.type === 'custom_message' && e.customType === 'bridge-keepalive');
+		.filter((e): e is CustomMessageEntry => e.type === 'custom_message' && e.customType === 'claude-keepalive');
 
 // lets a turn the clock started run to the end; setImmediate is not mocked
 async function elapse(h: Harness, ms: number) {
@@ -99,6 +99,14 @@ test('skips a ping the machine slept through, since the cache is gone by then', 
 	await elapse(h, 0);
 	await elapse(h, PING_AFTER);
 	assert.equal(pings(h).length, 0);
+});
+
+test('pings on claude-native too', async () => {
+	await using h = await start({ provider: 'claude-native' });
+	h.respond(reply('one'), reply('.'));
+	await firstTurn(h);
+	await elapse(h, PING_AFTER);
+	assert.equal(pings(h).length, 1);
 });
 
 test('leaves other providers to pi', async () => {

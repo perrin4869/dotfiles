@@ -2,9 +2,9 @@ import type { AssistantMessage } from '@earendil-works/pi-ai';
 import type { SessionEntry, SessionMessageEntry } from '@earendil-works/pi-coding-agent';
 import { scoped } from '#lib/session-scope';
 
-const TYPE = 'bridge-keepalive';
-const PROVIDER = 'claude-bridge';
-// Claude Code writes 1-hour cache entries on a Claude subscription
+const TYPE = 'claude-keepalive';
+// both reach Claude through Claude Code, which writes 1-hour cache entries on a Claude subscription
+const PROVIDERS = new Set(['claude-bridge', 'claude-native']);
 const TTL_MS = 60 * 60_000;
 // the margin covers starting Claude Code's turn
 const INTERVAL_MS = 55 * 60_000;
@@ -23,8 +23,8 @@ const isAssistant = (entry: SessionEntry): entry is AssistantEntry =>
 
 const promptTokens = ({ usage }: AssistantMessage) => usage.input + usage.cacheRead + usage.cacheWrite;
 
-// Claude Code keeps the bridge's prompt cache for an hour, past the 30 idle minutes pi warms for, and pi's warming
-// replays the last request on the bridge, which ignores the one-token cap. A hidden turn shortly before expiry keeps it.
+// Claude Code keeps the prompt cache for an hour, but pi stops warming 30 idle minutes after a run, before its
+// 54-minute refresh, and the bridge ignores the refresh's one-token cap. A hidden turn shortly before expiry keeps it.
 export default scoped((pi, scope) => {
 	let timer: NodeJS.Timeout | undefined;
 	// when the last turn of your own ended, which bounds how long pings go on
@@ -44,7 +44,7 @@ export default scoped((pi, scope) => {
 	pi.on('agent_settled', ({ aborted }, ctx) => {
 		const pinged = pinging;
 		pinging = false;
-		if (aborted || ctx.model?.provider !== PROVIDER) return;
+		if (aborted || !PROVIDERS.has(ctx.model?.provider ?? '')) return;
 		const answers = ctx.sessionManager.getBranch().filter(isAssistant);
 		const last = answers.at(-1)?.message;
 		const previous = answers.at(-2)?.message;
@@ -54,7 +54,7 @@ export default scoped((pi, scope) => {
 			previous &&
 			Math.min(promptTokens(previous), promptTokens(last)) - last.usage.cacheRead > NOISE_FLOOR_TOKENS
 		) {
-			ctx.ui.notify('bridge-keepalive: a ping missed the prompt cache, so pings stop until your next turn', 'warning');
+			ctx.ui.notify('claude-keepalive: a ping missed the prompt cache, so pings stop until your next turn', 'warning');
 			return;
 		}
 		const at = last.timestamp + INTERVAL_MS;

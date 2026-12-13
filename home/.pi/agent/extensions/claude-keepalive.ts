@@ -16,7 +16,7 @@ const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
 const MAX_IDLE_MS = 4 * 60 * 60_000;
 const PROMPT = 'Prompt cache keep-alive: reply with "." only, and do not use tools.';
 
-// the last two responses on the branch, newest first, searched from the end
+// newest first; a loop until a reverse iterator can take(2): https://github.com/tc39/proposal-reverseIterator
 function lastTwoResponses(branch: SessionEntry[]) {
 	const responses: AssistantMessage[] = [];
 	for (let i = branch.length - 1; i >= 0 && responses.length < 2; i--) {

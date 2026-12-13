@@ -43,10 +43,9 @@ const pings = (h: Harness) =>
 		.getEntries()
 		.filter((e): e is CustomMessageEntry => e.type === 'custom_message' && e.customType === 'claude-keepalive');
 
-// lets a turn the clock started run to the end; setImmediate is not mocked
+// a ping the clock sends marks the session busy before tick returns, so waitForIdle waits for its run
 async function elapse(h: Started, ms: number) {
 	h.timers.tick(ms);
-	for (let i = 0; i < 50; i++) await new Promise((resolve) => setImmediate(resolve));
 	await h.session.waitForIdle();
 }
 

@@ -9,6 +9,7 @@ Several components included in this repository require local build toolchains to
 - `clang` (required for `ccls`)
 - `gcc` (required for `mpv-mpris`, `fzy`)
 - `rust` (required for `atuin`, `difftastic_nvim`)
+- `go` (required for `yubikey-touch-detector`, `sesh`)
 - `nodejs` (required for `eslint_d`, `vim-jsdoc` and multiple tools installed via `mason`)
 - `luarocks` (required for multiple tools installed via `mason`)
 - `yq` (used internally by `mason`)
@@ -45,8 +46,10 @@ In addition, the following third-party system dependencies are assumed to be pre
 - `ghostty`
 - `urxvt`
 - `ripgrep`
+- `tmux` (3.3+)
 - `bat`
 - `fd`
+- `zoxide` (optional, [system/zoxide](https://slackbuilds.org/repository/15.0/system/zoxide/))
 - `spot`
 - `zen`
 - `difftastic`

@@ -19,21 +19,17 @@ const PING_AFTER = 55 * MINUTE;
 
 // a session on a scripted provider named like the bridge, with the clock under the test's control
 async function start(t: TestContext, options: Partial<HarnessOptions> = {}) {
-	// ends the session if starting fails, and otherwise when the test is done
-	await using stack = new AsyncDisposableStack();
 	// faux streams without timers, so only the extension's ping waits on the mocked clock; node:test resets it after the test
 	t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2026, 11, 11) });
 	const notices: string[] = [];
-	const { session, respond } = stack.use(
-		await startSession({
-			extensions: [extension('claude-keepalive')],
-			factories: [stubTools('other')],
-			provider: 'claude-bridge',
-			ui: { notify: (message) => void notices.push(message) },
-			...options,
-		}),
-	);
-	return Object.assign(stack.move(), { session, respond, notices, timers: t.mock.timers });
+	const h = await startSession({
+		extensions: [extension('claude-keepalive')],
+		factories: [stubTools('other')],
+		provider: 'claude-bridge',
+		ui: { notify: (message) => void notices.push(message) },
+		...options,
+	});
+	return Object.assign(h, { notices, timers: t.mock.timers });
 }
 
 type Started = Awaited<ReturnType<typeof start>>;

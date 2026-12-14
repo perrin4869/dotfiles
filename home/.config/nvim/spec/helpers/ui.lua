@@ -80,6 +80,8 @@ function M.start()
 			TERM = 'xterm-256color',
 			-- the child runs on a pty, so 'exrc' would stop it at the trust prompt for the checkout's .nvim.lua
 			NVIM_NOEXRC = '1',
+			-- pi-ide's lock outlives a killed child, so it goes in the runner's temp dir, which Neovim deletes on exit
+			PI_IDE_LOCK_DIR = vim.fn.tempname(),
 		}),
 		on_stdout = function(_, data)
 			answer(data)

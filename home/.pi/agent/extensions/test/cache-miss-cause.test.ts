@@ -1,36 +1,20 @@
-import { fauxAssistantMessage, type SimpleStreamOptions, type StreamFunction } from '@earendil-works/pi-ai';
+import { fauxAssistantMessage } from '@earendil-works/pi-ai';
 import { type CustomEntry, initTheme, keyHint, keyText } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	deactivateTool,
 	extension,
+	fauxPrompt,
 	type Harness,
 	type HarnessOptions,
 	scriptedFaux,
 	startSession,
 	stubTools,
+	systemMessagesFirst,
 } from './harness.ts';
 
 const TYPE = 'cache-miss-cause';
-
-type Stream = StreamFunction<string, SimpleStreamOptions>;
-
-// pi-claude-bridge folds system messages into one leading prompt, so a prompt change re-bills everything after it
-const systemMessagesFirst =
-	(stream: Stream): Stream =>
-	(model, context, options) =>
-		stream(
-			model,
-			{
-				...context,
-				messages: [
-					...context.messages.filter((m) => m.role === 'system'),
-					...context.messages.filter((m) => m.role !== 'system'),
-				],
-			},
-			options,
-		);
 
 // a session with a tool its test can turn off between prompts, as an extension that toggles its tools does
 const start = (options: Partial<HarnessOptions> = {}) =>
@@ -44,8 +28,8 @@ const start = (options: Partial<HarnessOptions> = {}) =>
 // two prompts, the first long enough that losing it from cache is past pi's noise floor
 async function twoPrompts(h: Harness, between: () => void) {
 	h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'));
-	// the faux model counts 4 characters as a token, so this is 2000 tokens, past pi's 1024-token noise floor
-	await h.session.prompt('x'.repeat(8000));
+	// past pi's 1024-token noise floor
+	await h.session.prompt(fauxPrompt(2000));
 	between();
 	await h.session.prompt('again');
 }

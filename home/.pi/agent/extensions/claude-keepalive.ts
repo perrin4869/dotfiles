@@ -1,0 +1,70 @@
+import type { AssistantMessage } from '@earendil-works/pi-ai';
+import type { SessionEntry } from '@earendil-works/pi-coding-agent';
+import { missedCache } from '#lib/cache';
+import { isAssistant } from '#lib/session';
+import { scoped } from '#lib/session-scope';
+
+const TYPE = 'claude-keepalive';
+// both reach Claude through Claude Code, which writes 1-hour cache entries on a Claude subscription
+const PROVIDERS = new Set(['claude-bridge', 'claude-native']);
+const TTL_MS = 60 * 60_000;
+// the margin covers starting Claude Code's turn
+const INTERVAL_MS = 55 * 60_000;
+// a timer later than this, after sleep, finds the cache gone, and a ping would re-write it; pi allows the same
+const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
+// pings draw on the plan's usage limits, so they cover a break rather than a night
+const MAX_IDLE_MS = 4 * 60 * 60_000;
+const PROMPT = 'Prompt cache keep-alive: reply with "." only, and do not use tools.';
+
+// newest first; a loop until a reverse iterator can take(2): https://github.com/tc39/proposal-reverseIterator
+function lastTwoResponses(branch: SessionEntry[]) {
+	const responses: AssistantMessage[] = [];
+	for (let i = branch.length - 1; i >= 0 && responses.length < 2; i--) {
+		const entry = branch[i];
+		if (isAssistant(entry)) responses.push(entry.message);
+	}
+	return responses;
+}
+
+// Claude Code keeps the prompt cache for an hour, but pi stops warming 30 idle minutes after a run, before its
+// 54-minute refresh, and the bridge ignores the refresh's one-token cap. A hidden turn shortly before expiry keeps it.
+export default scoped((pi, scope) => {
+	let timer: NodeJS.Timeout | undefined;
+	// when the last turn of your own ended, which bounds how long pings go on
+	let idleSince = 0;
+	// set while a ping runs: it removes the handler that blocks the ping's tools
+	let unblockTools: (() => void) | undefined;
+	const stop = scope.defer(() => clearTimeout(timer));
+
+	pi.on('before_agent_start', (event) => {
+		stop();
+		if (event.messageType === 'custom' && event.message.customType === TYPE)
+			unblockTools = pi.on('tool_call', () => ({
+				block: true,
+				reason: 'tools are off in a cache keep-alive turn',
+				terminate: true,
+			}));
+	});
+
+	pi.on('agent_settled', ({ aborted }, ctx) => {
+		const pinged = unblockTools !== undefined;
+		unblockTools?.();
+		unblockTools = undefined;
+		if (aborted || !PROVIDERS.has(ctx.model?.provider ?? '')) return;
+		const [last, previous] = lastTwoResponses(ctx.sessionManager.getBranch());
+		if (!last) return;
+		if (!pinged) idleSince = last.timestamp;
+		else if (previous && missedCache(previous, last)) {
+			ctx.ui.notify('claude-keepalive: a ping missed the prompt cache, so pings stop until your next turn', 'warning');
+			return;
+		}
+		const at = last.timestamp + INTERVAL_MS;
+		if (at - idleSince > MAX_IDLE_MS) return;
+		timer = setTimeout(() => {
+			// the cache belongs to the model that wrote it; switching away and back keeps it
+			const model = ctx.model && `${ctx.model.provider}/${ctx.model.id}`;
+			if (ctx.isIdle() && model === `${last.provider}/${last.model}` && Date.now() <= at + LATE_MS)
+				pi.sendMessage({ customType: TYPE, content: PROMPT, display: false }, { triggerTurn: true });
+		}, at - Date.now());
+	});
+});

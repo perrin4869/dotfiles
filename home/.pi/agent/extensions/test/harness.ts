@@ -288,7 +288,6 @@ export function stubTools(...names: string[]): ExtensionFactory {
 	};
 }
 
-// turns a tool off through pi's own tool selection, as an extension that toggles its tools does
 // selects a faux model the way /model does
 export function selectModel(session: AgentSession, id: string) {
 	const model = session.modelRuntime.getModel('faux', id);
@@ -296,6 +295,7 @@ export function selectModel(session: AgentSession, id: string) {
 	return session.setModel(model);
 }
 
+// turns a tool off through pi's own tool selection, as an extension that toggles its tools does
 export const deactivateTool = (session: AgentSession, name: string) =>
 	session.setActiveToolsByName(session.getActiveToolNames().filter((active) => active !== name));
 

@@ -18,14 +18,14 @@ import {
 const MINUTE = 60_000;
 const PING_AFTER = 55 * MINUTE;
 
+type Clock = test.MockTimers;
+
 // a clock under the test's control, reset when disposed; faux streams without timers, so only the extension's ping
 // waits on it. Take it before the session, so the session clears its timer before the clock resets
-function mockClock() {
+function mockClock(): Clock {
 	mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2026, 11, 11) });
 	return mock.timers;
 }
-
-type Clock = ReturnType<typeof mockClock>;
 
 // a session on a scripted provider named like the bridge
 const start = (options: Partial<HarnessOptions & BindOptions> = {}) =>

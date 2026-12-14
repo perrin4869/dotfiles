@@ -75,11 +75,11 @@ export default function (pi: ExtensionAPI) {
 
 	pi.registerCommand('opusplan', {
 		description: 'Enable opusplan: plan on one model, implement on another; switching models disables it',
-		handler: async (_args, ctx) => {
+		handler: (_args, ctx) => {
 			record(true);
 			ctx.ui.notify('opusplan enabled', 'info');
 			checkModels(ctx);
-			await follow(ctx);
+			return follow(ctx);
 		},
 	});
 
@@ -96,9 +96,9 @@ export default function (pi: ExtensionAPI) {
 		if (isEnabled(ctx)) checkModels(ctx);
 	});
 
-	pi.on('before_agent_start', async (_event, ctx) => {
+	pi.on('before_agent_start', (_event, ctx) => {
 		if (!isEnabled(ctx)) return;
-		if (reselectedModel(ctx)) disable(ctx);
-		else await follow(ctx);
+		if (reselectedModel(ctx)) return disable(ctx);
+		return follow(ctx);
 	});
 }

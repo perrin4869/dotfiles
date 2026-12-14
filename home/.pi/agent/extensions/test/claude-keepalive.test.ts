@@ -86,6 +86,7 @@ test('starts the four hours again from a turn of your own', async () => {
 	await firstTurn(h);
 	for (let i = 0; i < 4; i++) await elapse(clock, h, PING_AFTER);
 	await h.session.prompt('back');
+	assert.equal(pings(h).length, 4);
 	for (let i = 0; i < 6; i++) await elapse(clock, h, PING_AFTER);
 	assert.equal(pings(h).length, 8);
 });
@@ -97,7 +98,6 @@ test('skips a ping the machine slept through, since the cache is gone by then', 
 	await firstTurn(h);
 	// the timer runs on waking, two hours after the last request
 	clock.setTime(Date.now() + 2 * 60 * MINUTE);
-	await elapse(clock, h, 0);
 	await elapse(clock, h, PING_AFTER);
 	assert.equal(pings(h).length, 0);
 });
@@ -176,7 +176,10 @@ test('stops, and says so, when a ping misses the cache', async () => {
 	// a tool turned off while idle changes the start of the prompt the ping sends
 	deactivateTool(h.session, 'other');
 	await elapse(clock, h, PING_AFTER);
-	await elapse(clock, h, PING_AFTER);
 	assert.equal(pings(h).length, 1);
 	assert.match(notices.join('\n'), /missed the prompt cache/);
+	const reported = [...notices];
+	await elapse(clock, h, PING_AFTER);
+	assert.equal(pings(h).length, 1);
+	assert.deepEqual(notices, reported);
 });

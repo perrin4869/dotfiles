@@ -42,10 +42,7 @@ const pings = (h: Harness) =>
 		.filter((e): e is CustomMessageEntry => e.type === 'custom_message' && e.customType === 'claude-keepalive');
 
 // a ping the clock sends marks the session busy before tick returns, so waitForIdle waits for its run
-async function elapse(clock: Clock, h: Harness, ms: number) {
-	clock.tick(ms);
-	await h.session.waitForIdle();
-}
+const elapse = (clock: Clock, h: Harness, ms: number) => (clock.tick(ms), h.session.waitForIdle());
 
 // a first turn long enough that missing it from cache is past the noise floor
 const firstTurn = (h: Harness) => h.session.prompt('x'.repeat(8000));

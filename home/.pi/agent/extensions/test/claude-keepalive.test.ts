@@ -5,6 +5,7 @@ import { mock, test } from 'node:test';
 import {
 	deactivateTool,
 	extension,
+	fauxPrompt,
 	type BindOptions,
 	type Harness,
 	type HarnessOptions,
@@ -44,8 +45,8 @@ const pings = (h: Harness) =>
 // a ping the clock sends marks the session busy before tick returns, so waitForIdle waits for its run
 const elapse = (clock: Clock, h: Harness, ms: number) => (clock.tick(ms), h.session.waitForIdle());
 
-// a first turn long enough that missing it from cache is past the noise floor
-const firstTurn = (h: Harness) => h.session.prompt('x'.repeat(8000));
+// a first turn long enough that missing it from cache is past pi's 1024-token noise floor
+const firstTurn = (h: Harness) => h.session.prompt(fauxPrompt(2000));
 
 // replies stamped when they are served, as a provider's are, rather than when the test builds them
 const reply = (text: string) => () => fauxAssistantMessage(text);

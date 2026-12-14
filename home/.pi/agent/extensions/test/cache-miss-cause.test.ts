@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import {
 	deactivateTool,
 	extension,
+	fauxPrompt,
 	type Harness,
 	type HarnessOptions,
 	scriptedFaux,
@@ -27,8 +28,8 @@ const start = (options: Partial<HarnessOptions> = {}) =>
 // two prompts, the first long enough that losing it from cache is past pi's noise floor
 async function twoPrompts(h: Harness, between: () => void) {
 	h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'));
-	// the faux model counts 4 characters as a token, so this is 2000 tokens, past pi's 1024-token noise floor
-	await h.session.prompt('x'.repeat(8000));
+	// past pi's 1024-token noise floor
+	await h.session.prompt(fauxPrompt(2000));
 	between();
 	await h.session.prompt('again');
 }

@@ -136,6 +136,9 @@ export const systemMessagesFirst =
 			options,
 		);
 
+// a prompt the faux model counts as `tokens` tokens: it counts 4 characters to a token
+export const fauxPrompt = (tokens: number) => 'x'.repeat(tokens * 4);
+
 // A scripted model that also serves pi-ai's global completion functions (complete, completeSimple), which
 // extensions such as pi-memory call directly; pi-ai resolves those through a registry only this constructor fills.
 export function scriptedFaux(

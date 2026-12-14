@@ -2,6 +2,7 @@ import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import type { CustomMessageEntry } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
+import { promptTokens } from '#lib/cache';
 import {
 	deactivateTool,
 	extension,
@@ -65,7 +66,7 @@ test('pings shortly before the hour, and the ping reads the whole prompt from ca
 	assert.equal(ping?.display, false);
 	const [first, pinged] = answers(h);
 	assert.ok(first && pinged);
-	const firstPrompt = first.usage.input + first.usage.cacheRead + first.usage.cacheWrite;
+	const firstPrompt = promptTokens(first);
 	assert.ok(pinged.usage.cacheRead >= firstPrompt, `read ${pinged.usage.cacheRead} of ${firstPrompt}`);
 });
 

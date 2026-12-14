@@ -11,6 +11,7 @@ Coding standards for this repo. They apply to code and tests alike.
 - Don't accumulate state in case something needs it later. Subscribe to an event, or let an error propagate, instead.
 - Name a repeated expression with a helper instead of repeating it.
 - Apply a stated preference everywhere it fits, not only where it was raised.
+- Never hardcode this repo's checkout path or assume `$HOME`'s layout; derive it at runtime or leave it to the user.
 
 ## Comments
 
@@ -22,3 +23,7 @@ Coding standards for this repo. They apply to code and tests alike.
 - Test against the real dependency, not a stub, wherever it can run in-process.
 - Review tests to the same standard as code.
 - Check that a new test fails without the change it covers.
+
+## Dependencies
+
+- Pin what must be reproducible as a submodule with a build target; take everything else from the system package manager and list it in `README.md`.

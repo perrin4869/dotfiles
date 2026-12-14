@@ -232,6 +232,15 @@ $(atuin_target): $(atuin_head_file)
 	@touch $(atuin_target)
 atuin: $(atuin_target)
 
+.PHONY: sesh
+sesh_target = $(SESH_ROOT)/sesh
+$(eval $(call git_submodule,sesh,$(SESH_ROOT)))
+$(sesh_target): $(sesh_head_file)
+	$(call require,go)
+	cd $(SESH_ROOT) && go build -trimpath -o $(@F) .
+	@touch $@
+sesh: $(sesh_target)
+
 .PHONY: avante
 avante_target = $(addprefix $(AVANTE_ROOT)/lua/,avante_acp.so  avante_html2md.so  avante_llm.so  avante_repo_map.so  avante_templates.so  avante_tokenizers.so)
 $(eval $(call git_submodule,avante,$(AVANTE_ROOT)))
@@ -458,6 +467,7 @@ TARGETS = \
 	i3status \
 	treesitter \
 	atuin \
+	sesh \
 	coursier \
 	metals \
 	difftastic_nvim \

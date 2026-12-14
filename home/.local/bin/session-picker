@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+# fzf front end for sesh that keeps the modes tmux-sessionx bound to keys
+set -euo pipefail
+
+me=$0
+
+if [[ ${1:-} == tree ]]; then
+  tmux list-sessions -F '#{session_name}' | while read -r session; do
+    echo "$session"
+    tmux list-windows -t "$session" -F '  #{window_index}: #{window_name}'
+  done
+  exit 0
+fi
+
+pick=$(sesh list --icons |
+  fzf --tmux 75%,75% \
+    --no-sort --ansi --exit-0 --print-query \
+    --border-label ' sesh ' \
+    --header '  ^s sessions  ^a all  ^w windows  ^e pwd  ^x config  ^f zoxide  ^g find  ^t tree  ^d kill  ^r rename ' \
+    --bind 'ctrl-s:change-prompt(sessions> )+reload(sesh list -t --icons)' \
+    --bind 'ctrl-a:change-prompt(all> )+reload(sesh list --icons)' \
+    --bind 'ctrl-w:change-prompt(windows> )+reload(tmux list-windows -a -F "#{session_name}:#{window_index} #{window_name}")' \
+    --bind 'ctrl-e:change-prompt(pwd> )+reload(find . -mindepth 1 -maxdepth 1 -type d)' \
+    --bind "ctrl-x:change-prompt(config> )+reload(find -L \$HOME/.config -mindepth 1 -maxdepth 1 -type d)" \
+    --bind 'ctrl-f:change-prompt(zoxide> )+reload(sesh list -z --icons)' \
+    --bind 'ctrl-g:change-prompt(find> )+reload(fd -H -d 2 -t d . "$HOME")' \
+    --bind "ctrl-t:change-preview($me tree)" \
+    --bind 'ctrl-d:execute(sesh kill {2..})+reload(sesh list --icons)' \
+    --bind "ctrl-r:execute(bash -c 'read -r -p \"New name: \" name; tmux rename-session -t {2..} \"\$name\"')+reload(sesh list --icons)" \
+    --preview 'sesh preview {}' \
+    --preview-window 'right:55%' | tail -n1) || exit 0
+
+[[ -n $pick ]] || exit 0
+entry=$(printf '%s' "$pick" | sed -E 's/\x1b\[[0-9;]*m//g')
+
+# window rows are "session:index name"; everything else sesh resolves itself
+if [[ $entry =~ ^([^:[:space:]]+:[0-9]+)[[:space:]] ]]; then
+  tmux switch-client -t "${BASH_REMATCH[1]}"
+  exit 0
+fi
+
+# sesh resolves sessions, directories, configs and zoxide hits; anything else is a
+# new session started here, which is how sessionx accepted a typed name
+if ! sesh connect "$entry" 2>/dev/null; then
+  tmux new-session -d -s "$entry" -c "$(tmux display -p '#{pane_current_path}')"
+  tmux switch-client -t "$entry"
+fi

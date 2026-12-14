@@ -203,3 +203,7 @@ if command -v atuin &> /dev/null; then
   bindkey '^[[A' atuin-up-search
   bindkey '^[OA' atuin-up-search
 fi
+
+if command -v zoxide &> /dev/null; then
+  eval "$(zoxide init zsh)"
+fi

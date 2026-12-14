@@ -1,0 +1,4 @@
+# No session paths here: this repo is checked out wherever, so projects are added
+# per machine. strict_mode turns a mistyped key into an error instead of a no-op.
+strict_mode = true
+sort_order = ["tmux", ["config", "zoxide"]]

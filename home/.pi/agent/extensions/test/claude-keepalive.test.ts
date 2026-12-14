@@ -73,7 +73,7 @@ test('pings shortly before the hour, and the ping reads the whole prompt from ca
 test('keeps pinging for four hours after your last turn, then stops', async () => {
 	using clock = mockClock();
 	await using h = await start();
-	h.respond(...Array.from({ length: 8 }, (_, i) => reply(i === 0 ? 'one' : '.')));
+	h.respond(reply('one'), ...Array.from({ length: 4 }, () => reply('.')));
 	await firstTurn(h);
 	for (let i = 0; i < 6; i++) await elapse(clock, h, PING_AFTER);
 	assert.equal(pings(h).length, 4);
@@ -82,7 +82,7 @@ test('keeps pinging for four hours after your last turn, then stops', async () =
 test('starts the four hours again from a turn of your own', async () => {
 	using clock = mockClock();
 	await using h = await start();
-	h.respond(...Array.from({ length: 12 }, (_, i) => reply(i === 0 || i === 5 ? 'answer' : '.')));
+	h.respond(...Array.from({ length: 10 }, (_, i) => reply(i === 0 || i === 5 ? 'answer' : '.')));
 	await firstTurn(h);
 	for (let i = 0; i < 4; i++) await elapse(clock, h, PING_AFTER);
 	await h.session.prompt('back');
@@ -93,7 +93,7 @@ test('starts the four hours again from a turn of your own', async () => {
 test('skips a ping the machine slept through, since the cache is gone by then', async () => {
 	using clock = mockClock();
 	await using h = await start();
-	h.respond(reply('one'), reply('.'));
+	h.respond(reply('one'));
 	await firstTurn(h);
 	// the timer runs on waking, two hours after the last request
 	clock.setTime(Date.now() + 2 * 60 * MINUTE);
@@ -136,7 +136,7 @@ test('leaves the cache alone while another model is selected', async () => {
 test('leaves other providers to pi', async () => {
 	using clock = mockClock();
 	await using h = await start({ provider: 'faux' });
-	h.respond(reply('one'), reply('.'));
+	h.respond(reply('one'));
 	await firstTurn(h);
 	await elapse(clock, h, PING_AFTER);
 	assert.equal(pings(h).length, 0);
@@ -171,7 +171,7 @@ test('stops, and says so, when a ping misses the cache', async () => {
 	using faux = scriptedFaux({ provider: 'claude-bridge', wrapStream: systemMessagesFirst });
 	const notices: string[] = [];
 	await using h = await start({ faux, ui: { notify: (message) => void notices.push(message) } });
-	h.respond(reply('one'), reply('.'), reply('.'));
+	h.respond(reply('one'), reply('.'));
 	await firstTurn(h);
 	// a tool turned off while idle changes the start of the prompt the ping sends
 	deactivateTool(h.session, 'other');

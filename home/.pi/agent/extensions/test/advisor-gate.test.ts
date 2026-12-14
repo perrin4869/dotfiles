@@ -8,6 +8,7 @@ import {
 	type Harness,
 	type HarnessOptions,
 	packageExtension,
+	selectModel,
 	startSession,
 	stubTools,
 	toolResults,
@@ -101,9 +102,7 @@ test('an untrusted project cannot enable the advisor', async () => {
 
 test('stays hidden when the model changes', async () => {
 	await using h = await start();
-	const model = h.session.modelRuntime.getModel('faux', 'reviewer');
-	assert.ok(model);
-	await h.session.setModel(model);
+	await selectModel(h.session, 'reviewer');
 	assert.equal((await offeredTools(h)).has('advisor'), false);
 });
 

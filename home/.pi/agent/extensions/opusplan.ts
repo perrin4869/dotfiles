@@ -1,4 +1,4 @@
-import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
+import type { ExtensionAPI, ExtensionContext, ModelChangeEntry, SessionEntry } from '@earendil-works/pi-coding-agent';
 import { Type } from 'typebox';
 import { findModel, ModelRef, modelRef } from '#lib/models';
 import { latestEntry } from '#lib/session';
@@ -28,6 +28,23 @@ const isPlanning = (ctx: ExtensionContext) => latestEntry(ctx, PLAN_STATE_ENTRY,
 // /opusplan and model switches are recorded in the session, so they survive /reload, which restarts this extension
 const STATE_ENTRY = 'opusplan-state';
 const State = Type.Object({ enabled: Type.Boolean() });
+
+const isModelChange = (e: SessionEntry): e is ModelChangeEntry => e.type === 'model_change';
+const isState = (e: SessionEntry) => e.type === 'custom' && e.customType === STATE_ENTRY;
+
+// pi records every model selection but emits model_select only for a different model, so selecting the current model
+// shows up only as a model_change entry naming the same model as the one before it
+function reselectedModel(ctx: ExtensionContext) {
+	const branch = ctx.sessionManager.getBranch();
+	const since = branch.findLastIndex(isState);
+	let previous: ModelChangeEntry | undefined;
+	for (const [i, entry] of branch.entries()) {
+		if (!isModelChange(entry)) continue;
+		if (i > since && previous?.provider === entry.provider && previous.modelId === entry.modelId) return true;
+		previous = entry;
+	}
+	return false;
+}
 
 export default function (pi: ExtensionAPI) {
 	const isEnabled = (ctx: ExtensionContext) =>
@@ -66,10 +83,13 @@ export default function (pi: ExtensionAPI) {
 		},
 	});
 
-	pi.on('model_select', (event, ctx) => {
-		if (switching || event.source === 'restore' || !isEnabled(ctx)) return;
+	function disable(ctx: ExtensionContext) {
 		record(false);
 		ctx.ui.notify('opusplan disabled', 'info');
+	}
+
+	pi.on('model_select', (event, ctx) => {
+		if (!switching && event.source !== 'restore' && isEnabled(ctx)) disable(ctx);
 	});
 
 	pi.on('session_start', (_event, ctx) => {
@@ -77,6 +97,8 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.on('before_agent_start', async (_event, ctx) => {
-		if (isEnabled(ctx)) await follow(ctx);
+		if (!isEnabled(ctx)) return;
+		if (reselectedModel(ctx)) disable(ctx);
+		else await follow(ctx);
 	});
 }

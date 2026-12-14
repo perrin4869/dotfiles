@@ -8,6 +8,7 @@ import {
 	type NotifyListener,
 	type BindOptions,
 	packageExtension,
+	selectModel,
 	startSession,
 } from './harness.ts';
 
@@ -83,19 +84,30 @@ test('/opusplan keeps an enable from the settings', async () => {
 test('switching models disables it', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	assert.equal(await turn(h), 'execute');
-	const model = h.session.modelRuntime.getModel('faux', 'start');
-	assert.ok(model);
-	await h.session.setModel(model);
+	await selectModel(h.session, 'start');
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'start');
+});
+
+test('selecting the current model disables it', async () => {
+	await using h = await start({ projectSettings: ENABLED });
+	await selectModel(h.session, 'start');
+	assert.equal(await turn(h), 'start');
+	await h.session.prompt('/plan start');
+	assert.equal(await turn(h), 'start');
+});
+
+test('/opusplan after selecting the current model enables it', async () => {
+	await using h = await start({ projectSettings: ENABLED });
+	await selectModel(h.session, 'start');
+	await h.session.prompt('/opusplan');
+	assert.equal(await turn(h), 'execute');
 });
 
 test('a model switch survives /reload', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	assert.equal(await turn(h), 'execute');
-	const model = h.session.modelRuntime.getModel('faux', 'start');
-	assert.ok(model);
-	await h.session.setModel(model);
+	await selectModel(h.session, 'start');
 	await h.session.reload();
 	assert.equal(await turn(h), 'start');
 });

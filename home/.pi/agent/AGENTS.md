@@ -17,6 +17,12 @@ Do not save:
 
 Look up with `memory_search` or `session_search`; write with `memory_add`, revise with `memory_replace`, delete with `memory_remove`. Before saving, search for an existing entry and replace it instead of adding a duplicate. Something to do later belongs in `todo`, not in memory.
 
+# Scratchpad
+
+Things to fix later live in a file of my own, kept out of the repo, and injected while it exists. Add and tick items there rather than holding them in a conversation.
+
+@~/.pi/agent/scratchpad.md
+
 # sudo
 
 - `sudo` cannot run while the sandbox is on: commands run with `no new privileges`, so sudo never gets root. If a task needs it, ask me to turn the sandbox off (`/sandbox-disable`), run the command, and ask me to turn it back on (`/sandbox-enable`).

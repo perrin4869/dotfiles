@@ -19,7 +19,7 @@ Look up with `memory_search` or `session_search`; write with `memory_add`, revis
 
 # Scratchpad
 
-Things to fix later live in a file of my own, outside the repository, and injected while it exists. Add and tick items there with the edit tool rather than holding them in a conversation; bash cannot write outside the checkout.
+Things to fix later live in a file of my own, outside the repository, and injected while it exists. Add and tick items there with the edit tool rather than holding them in a conversation.
 
 @~/.pi/agent/includes/scratchpad.md
 

@@ -166,8 +166,8 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 	let script = { from: faux.state.callCount, replies: 0 };
 	const checkScript = () => {
 		const requests = faux.state.callCount - script.from;
-		if (requests <= script.replies) return;
-		throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
+		if (requests > script.replies)
+			throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
 	};
 
 	const settingsManager = SettingsManager.fromStorage(

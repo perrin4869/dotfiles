@@ -61,6 +61,7 @@
 			"sort *": "allow",
 			"uniq *": "allow",
 			"tee *": "allow",
+			"timeout *": "allow",
 			"git push*": "ask",
 			"git reset --hard*": "ask",
 			"git clean*": "ask",

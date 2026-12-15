@@ -215,8 +215,8 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 
 	// past its script the faux replies with an error, and pi catches what a provider throws, so the harness counts requests
 	let script = { from: faux.state.callCount, replies: 0 };
-	// pi runs the turn again after a handler throws, so every turn that ran past the script throws; disposal only
-	// throws for a request no turn made
+	// pi runs the turn again after a handler throws, so every prompted turn that ran out throws; disposal then leaves it
+	// alone, and throws for the runs no turn reported
 	let reported = false;
 	const checkScript = (atDisposal = false) => {
 		const requests = faux.state.callCount - script.from;

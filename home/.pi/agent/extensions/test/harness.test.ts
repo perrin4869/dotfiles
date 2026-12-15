@@ -1,0 +1,18 @@
+import { fauxAssistantMessage } from '@earendil-works/pi-ai';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { startSession } from './harness.ts';
+
+// the faux answers a request with nothing queued with an error reply, so a short script shows only at these points
+test('fails the turn that runs past the script', async () => {
+	await using h = await startSession({});
+	h.respond(fauxAssistantMessage('one'));
+	await h.session.prompt('first');
+	await assert.rejects(() => h.session.prompt('second'), /ran out: 2 requests for 1 scripted replies/);
+});
+
+test('allows replies left over', async () => {
+	await using h = await startSession({});
+	h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'), fauxAssistantMessage('three'));
+	await h.session.prompt('first');
+});

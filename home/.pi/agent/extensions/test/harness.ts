@@ -57,18 +57,11 @@ export async function packageExtension(name: string) {
 // a module inside an installed package, past its `exports` map, for contract tests against its internals
 export const packageModule = <T>(name: string, path: string): Promise<T> => import(fileUrl(packageDir(name), path));
 
-// what the harness needs from a scripted model; FauxProviderHandle and scriptedFaux both fit
-export type HarnessFaux = {
-	provider: FauxProviderHandle['provider'];
-	getModel(id?: string): ReturnType<FauxProviderHandle['getModel']>;
-	setResponses(steps: FauxResponseStep[]): void;
-};
-
 export type HarnessOptions = {
 	extensions?: string[];
 	factories?: ExtensionFactory[];
 	// the scripted model; defaults to pi-ai's fauxProvider built from provider/models; see scriptedFaux
-	faux?: HarnessFaux;
+	faux?: FauxProviderHandle;
 	provider?: string;
 	models?: FauxModelDefinition[];
 	model?: string;
@@ -148,7 +141,7 @@ export function scriptedFaux(
 		// wraps the scripted model's stream functions, e.g. to change what it receives
 		wrapStream?: (stream: Stream) => Stream;
 	} = {},
-): HarnessFaux & Disposable {
+): FauxProviderHandle & Disposable {
 	const core = createFauxCore({ provider: options.provider ?? 'faux', models: options.models });
 	const { wrapStream = (stream) => stream } = options;
 	const api = { stream: wrapStream(core.stream), streamSimple: wrapStream(core.streamSimple) };
@@ -160,19 +153,23 @@ export function scriptedFaux(
 	});
 	// the API id is unique per core, so disposing one scripted model never unregisters another's
 	registerApiProvider({ api: core.api, ...api }, core.api);
-	return {
-		provider,
-		getModel: (id?: string) => (id === undefined ? core.getModel() : core.getModel(id)),
-		setResponses: (steps: FauxResponseStep[]) => core.setResponses(steps),
-		[Symbol.dispose]: () => unregisterApiProviders(core.api),
-	};
+	// the core's own members are the rest of the handle: api, models, getModel, state, setResponses, …
+	return Object.assign({}, core, { provider, [Symbol.dispose]: () => unregisterApiProviders(core.api) });
 }
 
 // a real in-process pi session, not yet started: extensions load from their files, the model is scripted
 export async function createHarness(options: HarnessOptions): Promise<Harness> {
 	const cwd = cwdFor();
-	const faux: HarnessFaux =
-		options.faux ?? fauxProvider({ provider: options.provider ?? 'faux', models: options.models });
+	const faux = options.faux ?? fauxProvider({ provider: options.provider ?? 'faux', models: options.models });
+	// past its script the faux replies with an error, which pi turns into an error message like any provider failure, so
+	// the harness counts the requests a run made and fails it at its end
+	let script = { from: faux.state.callCount, replies: 0 };
+	const checkScript = () => {
+		const requests = faux.state.callCount - script.from;
+		if (requests > script.replies)
+			throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
+	};
+
 	const settingsManager = SettingsManager.fromStorage(
 		settingsStorage({ global: options.globalSettings ?? {}, project: options.projectSettings ?? {} }),
 		{ projectTrusted: options.projectTrusted ?? true },
@@ -182,7 +179,13 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 		agentDir,
 		settingsManager,
 		additionalExtensionPaths: options.extensions ?? [],
-		extensionFactories: [(pi) => pi.registerProvider(faux.provider), ...(options.factories ?? [])],
+		extensionFactories: [
+			(pi) => pi.registerProvider(faux.provider),
+			// a turn that ran past the script fails here, where pi hands a handler's error back to whoever started the
+			// run: prompt() rejects, and a run an extension started is reported as an unhandled rejection
+			(pi) => pi.on('turn_end', checkScript),
+			...(options.factories ?? []),
+		],
 		noSkills: true,
 		noPromptTemplates: true,
 		noThemes: true,
@@ -212,7 +215,10 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 
 	const harness: Harness = {
 		session,
-		respond: (...steps) => faux.setResponses(steps),
+		respond: (...steps) => {
+			script = { from: faux.state.callCount, replies: steps.length };
+			faux.setResponses(steps);
+		},
 		// the faux belongs to whoever built it, so a scriptedFaux is disposed where it was created
 		// session.dispose() does not fire session_shutdown, so this does what pi does when a session ends
 		[Symbol.asyncDispose]: async () => {

@@ -1,4 +1,4 @@
-import { fauxAssistantMessage } from '@earendil-works/pi-ai';
+import { fauxAssistantMessage, type FauxProviderHandle } from '@earendil-works/pi-ai';
 import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -6,15 +6,7 @@ import { dirname, join } from 'node:path';
 import { env } from 'node:process';
 import { test } from 'node:test';
 import { overrideEnv } from '#lib/env';
-import {
-	extension,
-	type Harness,
-	type HarnessFaux,
-	packageDir,
-	packageExtension,
-	scriptedFaux,
-	startSession,
-} from './harness.ts';
+import { extension, type Harness, packageDir, packageExtension, scriptedFaux, startSession } from './harness.ts';
 
 // pi-memory resolves its directory when it loads, so point it at a disposable one before the first session; the
 // package's own location gives node_modules without counting path levels
@@ -34,23 +26,25 @@ function dailyLog() {
 		.join('\n');
 }
 
-// runs two prompts and quits the way pi does, then reports whether pi-memory summarised the session
+// runs two prompts and quits, then reports whether pi-memory summarised the session
 async function summarized(
-	faux: HarnessFaux,
+	faux: FauxProviderHandle,
 	options: { explicit?: string; factories?: ExtensionFactory[]; after?: (harness: Harness) => Promise<void> } = {},
 ) {
 	rmSync(memoryDir, { recursive: true, force: true });
 	using restoreEnv = overrideEnv({ PI_MEMORY_EXIT_SUMMARY: options.explicit });
-	await using h = await startSession({
-		extensions: [await packageExtension('pi-memory'), extension('pi-memory-env')],
-		faux,
-		factories: options.factories,
-	});
-	h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'), fauxAssistantMessage(SUMMARY));
-	await h.session.prompt('first');
-	await h.session.prompt('second');
-	await options.after?.(h);
-	await h.session.extensionRunner.emit({ type: 'session_shutdown', reason: 'quit' });
+	{
+		// disposing the session quits it the way pi does, which is when pi-memory summarises
+		await using h = await startSession({
+			extensions: [await packageExtension('pi-memory'), extension('pi-memory-env')],
+			faux,
+			factories: options.factories,
+		});
+		h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'), fauxAssistantMessage(SUMMARY));
+		await h.session.prompt('first');
+		await h.session.prompt('second');
+		await options.after?.(h);
+	}
 	return dailyLog().includes(SUMMARY);
 }
 
@@ -70,7 +64,7 @@ test('an explicit setting wins', async () => {
 });
 
 // a session that starts on `from` and switches to the model of `to` before quitting
-const switching = (from: HarnessFaux, to: HarnessFaux) =>
+const switching = (from: FauxProviderHandle, to: FauxProviderHandle) =>
 	summarized(from, {
 		factories: [(pi) => pi.registerProvider(to.provider)],
 		after: async (h) => {

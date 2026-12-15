@@ -52,7 +52,8 @@
       ".",
       "/tmp",
       "~/.cache",
-      "~/.npm"
+      "~/.npm",
+      "~/.pi/agent/includes/scratchpad.md"
     ],
     "denyWrite": [
       ".env",

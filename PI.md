@@ -89,8 +89,6 @@ Memory comes from `pi-hermes-memory`, under `~/.pi/agent/pi-hermes-memory`: `MEM
 
 `hermes-memory-config.json` turns off what pi-hermes would otherwise call a model for on its own: the background review every 10 turns, the flush on session shutdown, and correction detection. The flush before compaction stays on, since compaction loses the prompt cache anyway and that flush is what carries open work forward; consolidation also stays, since it only runs when a memory file passes its character cap.
 
-There is no daily log any more. Past sessions are found with `session_search` over the indexed transcripts rather than written up at exit.
-
 The scratchpad that pi-memory kept is now `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine.
 
 What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by every project.

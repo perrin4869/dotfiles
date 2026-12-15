@@ -1,0 +1,6 @@
+{
+	"reviewEnabled": false,
+	"flushOnCompact": false,
+	"flushOnShutdown": false,
+	"correctionDetection": false
+}

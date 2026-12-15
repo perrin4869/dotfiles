@@ -170,7 +170,22 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 		agentDir,
 		settingsManager,
 		additionalExtensionPaths: options.extensions ?? [],
-		extensionFactories: [(pi) => pi.registerProvider(faux.provider), ...(options.factories ?? [])],
+		extensionFactories: [
+			(pi) => pi.registerProvider(faux.provider),
+			// a turn a prompt started fails here, where pi hands the error to the caller. A run sendMessage started, as a
+			// keep-alive ping does, is not awaited by anyone in a test, nor is a request outside a turn, so both are
+			// left to the harness's disposal
+			(pi) => {
+				let prompted = false;
+				pi.on('before_agent_start', (event) => {
+					prompted = event.messageType === 'user';
+				});
+				pi.on('turn_end', () => {
+					if (prompted) checkScript();
+				});
+			},
+			...(options.factories ?? []),
+		],
 		noSkills: true,
 		noPromptTemplates: true,
 		noThemes: true,
@@ -200,15 +215,20 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 
 	// past its script the faux replies with an error, and pi catches what a provider throws, so the harness counts requests
 	let script = { from: faux.state.callCount, replies: 0 };
-	const checkScript = () => {
+	// pi runs the turn again after a handler throws, so every turn that ran past the script throws; disposal only
+	// throws for a request no turn made
+	let reported = false;
+	const checkScript = (atDisposal = false) => {
 		const requests = faux.state.callCount - script.from;
-		if (requests > script.replies)
-			throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
+		if (requests <= script.replies || (atDisposal && reported)) return;
+		reported = true;
+		throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
 	};
 	const harness: Harness = {
 		session,
 		respond: (...steps) => {
 			script = { from: faux.state.callCount, replies: steps.length };
+			reported = false;
 			faux.setResponses(steps);
 		},
 		// the faux belongs to whoever built it, so a scriptedFaux is disposed where it was created
@@ -217,7 +237,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 			await session.abort();
 			await session.extensionRunner.emit({ type: 'session_shutdown', reason: 'quit' });
 			session.dispose();
-			checkScript();
+			checkScript(true);
 		},
 	};
 	return harness;

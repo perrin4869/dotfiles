@@ -208,7 +208,6 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 	const harness: Harness = {
 		session,
 		respond: (...steps) => {
-			checkScript();
 			script = { from: faux.state.callCount, replies: steps.length };
 			faux.setResponses(steps);
 		},

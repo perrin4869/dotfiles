@@ -12,15 +12,6 @@ test('throws on disposal when the scripted model outran its replies', async () =
 	await assert.rejects(async () => h[Symbol.asyncDispose](), /ran out: 2 requests for 1 scripted replies/);
 });
 
-test('throws on respond() when the script was outrun before it', async () => {
-	const h = await startSession({});
-	h.respond(fauxAssistantMessage('one'));
-	await h.session.prompt('first');
-	await h.session.prompt('second');
-	assert.throws(() => h.respond(fauxAssistantMessage('three')), /ran out: 2 requests for 1 scripted replies/);
-	await assert.rejects(async () => h[Symbol.asyncDispose](), /ran out/);
-});
-
 test('allows replies left over', async () => {
 	await using h = await startSession({});
 	h.respond(fauxAssistantMessage('one'), fauxAssistantMessage('two'), fauxAssistantMessage('three'));

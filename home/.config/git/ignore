@@ -37,6 +37,8 @@ kls_database.db
 .nvim.lua
 
 **/.claude/settings.local.json
+**/.pi/extensions/pi-permission-system/config.json
+**/.pi/extensions/pi-permission-system/config.local.json
 **/.pi/settings.json
 **/.pi/sandbox.json
 # instructions kept out of every other checkout, loaded by @foxfirecodes/pi-agents-local-md

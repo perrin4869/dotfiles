@@ -161,6 +161,15 @@ export function scriptedFaux(
 export async function createHarness(options: HarnessOptions): Promise<Harness> {
 	const cwd = cwdFor();
 	const faux = options.faux ?? fauxProvider({ provider: options.provider ?? 'faux', models: options.models });
+	// past its script the faux replies with an error, which pi turns into an error message like any provider failure, so
+	// the harness counts the requests a run made and fails it at its end
+	let script = { from: faux.state.callCount, replies: 0 };
+	const checkScript = () => {
+		const requests = faux.state.callCount - script.from;
+		if (requests <= script.replies) return;
+		throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
+	};
+
 	const settingsManager = SettingsManager.fromStorage(
 		settingsStorage({ global: options.globalSettings ?? {}, project: options.projectSettings ?? {} }),
 		{ projectTrusted: options.projectTrusted ?? true },
@@ -172,18 +181,9 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 		additionalExtensionPaths: options.extensions ?? [],
 		extensionFactories: [
 			(pi) => pi.registerProvider(faux.provider),
-			// a turn a prompt started fails here, where pi hands the error to the caller. A run sendMessage started, as a
-			// keep-alive ping does, is not awaited by anyone in a test, nor is a request outside a turn, so both are
-			// left to the harness's disposal
-			(pi) => {
-				let prompted = false;
-				pi.on('before_agent_start', (event) => {
-					prompted = event.messageType === 'user';
-				});
-				pi.on('turn_end', () => {
-					if (prompted) checkScript();
-				});
-			},
+			// a turn that ran past the script fails here, where pi hands a handler's error back to whoever started the
+			// run: prompt() rejects, and a run an extension started is reported as an unhandled rejection
+			(pi) => pi.on('turn_end', checkScript),
 			...(options.factories ?? []),
 		],
 		noSkills: true,
@@ -213,22 +213,10 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 		model,
 	});
 
-	// past its script the faux replies with an error, and pi catches what a provider throws, so the harness counts requests
-	let script = { from: faux.state.callCount, replies: 0 };
-	// pi runs the turn again after a handler throws, so every prompted turn that ran out throws; disposal then leaves it
-	// alone, and throws for the runs no turn reported
-	let reported = false;
-	const checkScript = (atDisposal = false) => {
-		const requests = faux.state.callCount - script.from;
-		if (requests <= script.replies || (atDisposal && reported)) return;
-		reported = true;
-		throw new Error(`the scripted model ran out: ${requests} requests for ${script.replies} scripted replies`);
-	};
 	const harness: Harness = {
 		session,
 		respond: (...steps) => {
 			script = { from: faux.state.callCount, replies: steps.length };
-			reported = false;
 			faux.setResponses(steps);
 		},
 		// the faux belongs to whoever built it, so a scriptedFaux is disposed where it was created
@@ -237,7 +225,6 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
 			await session.abort();
 			await session.extensionRunner.emit({ type: 'session_shutdown', reason: 'quit' });
 			session.dispose();
-			checkScript(true);
 		},
 	};
 	return harness;

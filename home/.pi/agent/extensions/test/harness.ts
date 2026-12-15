@@ -153,17 +153,8 @@ export function scriptedFaux(
 	});
 	// the API id is unique per core, so disposing one scripted model never unregisters another's
 	registerApiProvider({ api: core.api, ...api }, core.api);
-	return {
-		provider,
-		api: core.api,
-		models: core.models,
-		getModel: core.getModel.bind(core),
-		state: core.state,
-		setResponses: (steps) => core.setResponses(steps),
-		appendResponses: (steps) => core.appendResponses(steps),
-		getPendingResponseCount: () => core.getPendingResponseCount(),
-		[Symbol.dispose]: () => unregisterApiProviders(core.api),
-	};
+	// the core's own members are the rest of the handle: api, models, getModel, state, setResponses, …
+	return Object.assign({}, core, { provider, [Symbol.dispose]: () => unregisterApiProviders(core.api) });
 }
 
 // a real in-process pi session, not yet started: extensions load from their files, the model is scripted

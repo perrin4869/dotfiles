@@ -101,15 +101,24 @@ test-fonts:
 		}
 	@echo "$(PASS) Iosevka present"
 
+# neovim must boot without printing anything; $1 boots it
+define nvim_boots_quietly
+@err=$$($(1) 2>&1); \
+if [ -n "$$err" ]; then \
+	echo "$$err"; exit 1; \
+fi
+endef
+
 .PHONY: test-neovim
 test-neovim:
-	@# make sure neovim doesn't output errors
-	@err=$$(NVIM_NOEXRC=1 nvim --headless +qa 2>&1); \
-	if [ -n "$$err" ]; then \
-		echo "$$err"; exit 1; \
-	else \
-		echo "$(PASS) neovim boots cleanly"; \
-	fi
+	$(call nvim_boots_quietly,NVIM_NOEXRC=1 nvim --headless +qa)
+	@echo "$(PASS) neovim boots cleanly"
+
+.PHONY: test-neovim-bare-home
+# the build boots this checkout's config before anything is stowed, so $HOME holds no vimrc yet
+test-neovim-bare-home:
+	$(call nvim_boots_quietly,HOME=$$(mktemp -d) $(NVIM) --headless +qa)
+	@echo "$(PASS) neovim boots cleanly from a bare HOME"
 
 .PHONY: test-neovim-cmds
 test-neovim-cmds:
@@ -161,6 +170,7 @@ test: \
 	test-cron \
 	test-fonts \
 	test-neovim \
+	test-neovim-bare-home \
 	test-neovim-cmds \
 	test-nvim-spec \
 	test-lua-types \

@@ -91,7 +91,7 @@ Memory comes from `pi-hermes-memory`, under `~/.pi/agent/pi-hermes-memory`: `MEM
 
 There is no daily log any more. Past sessions are found with `session_search` over the indexed transcripts rather than written up at exit.
 
-The scratchpad that pi-memory kept is now `~/.pi/agent/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine.
+The scratchpad that pi-memory kept is now `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine.
 
 What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by every project.
 

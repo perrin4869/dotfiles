@@ -19,9 +19,9 @@ Look up with `memory_search` or `session_search`; write with `memory_add`, revis
 
 # Scratchpad
 
-Things to fix later live in a file of my own, kept out of the repo, and injected while it exists. Add and tick items there rather than holding them in a conversation.
+Things to fix later live in a file of my own, outside the repository, and injected while it exists. Add and tick items there rather than holding them in a conversation.
 
-@~/.pi/agent/scratchpad.md
+@~/.pi/agent/includes/scratchpad.md
 
 # sudo
 

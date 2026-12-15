@@ -83,22 +83,15 @@ The reviewer model itself is global: `/advisor` picks it for every project (`~/.
 
 ---
 
-## Memory exit summary
+## Memory
 
-pi-memory can summarise the session on exit, at the cost of one more model call. It runs only while the session model is from local `ollama` or `claude-bridge` (not `ollama-cloud`, whose usage counts against the plan), and switches with `/model`.
+Memory comes from `pi-hermes-memory`, under `~/.pi/agent/pi-hermes-memory`: `MEMORY.md` (agent notes, capped at 5000 characters), `USER.md` (my profile, 5000) and `STANDING.md` (rules I pin), with SQLite behind them for search and the session index. The prompt carries the policy block, not the memories, so writing one does not re-send the conversation to the provider.
 
-Force it on or off for a run:
+`hermes-memory-config.json` turns off what pi-hermes would otherwise call a model for on its own: the background review every 10 turns, the flush on session shutdown, and correction detection. The flush before compaction stays on, since compaction loses the prompt cache anyway and that flush is what carries open work forward; consolidation also stays, since it only runs when a memory file passes its character cap.
 
-```sh
-PI_MEMORY_EXIT_SUMMARY=1 pi
-PI_MEMORY_EXIT_SUMMARY=0 pi
-```
-
-When the variable is set, the model-based switching is skipped.
+Open items live in `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine.
 
 What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by every project.
-
----
 
 ## Compaction
 

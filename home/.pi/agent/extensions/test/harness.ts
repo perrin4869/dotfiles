@@ -32,7 +32,7 @@ export const extension = (name: string) => join(import.meta.dirname, '..', `${na
 
 const PiManifest = Type.Object({ pi: Type.Object({ extensions: Type.Array(Type.String(), { minItems: 1 }) }) });
 
-// where an installed package lives, e.g. <repo>/node_modules/pi-memory
+// where an installed package lives, e.g. <repo>/node_modules/pi-tidy
 export function packageDir(name: string) {
 	const manifest = findPackageJSON(name, import.meta.url);
 	if (manifest === undefined) throw new Error(`${name} is not installed`);
@@ -133,7 +133,7 @@ export const systemMessagesFirst =
 export const fauxPrompt = (tokens: number) => 'x'.repeat(tokens * 4);
 
 // A scripted model that also serves pi-ai's global completion functions (complete, completeSimple), which
-// extensions such as pi-memory call directly; pi-ai resolves those through a registry only this constructor fills.
+// extensions call directly; pi-ai resolves those through a registry only this constructor fills.
 export function scriptedFaux(
 	options: {
 		provider?: string;

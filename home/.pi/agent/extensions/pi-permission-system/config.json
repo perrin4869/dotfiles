@@ -86,6 +86,6 @@
 			"gh auth token*": "deny",
 			"gh auth status --show-token*": "deny"
 		},
-		"external_directory": "ask"
+		"external_directory": { "*": "ask", "~/.pi/agent/includes/*": "allow" }
 	}
 }

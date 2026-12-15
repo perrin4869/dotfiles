@@ -2,7 +2,7 @@
 
 # Memory
 
-Memory (`memory_write`, `scratchpad`) is shared by every project, personal and work alike, so keep it small and durable.
+Memory is one store, shared by every project, personal and work alike, so keep it small and durable. It lives in `~/.pi/agent/pi-hermes-memory`: `MEMORY.md` for notes (5000 characters), `USER.md` for my profile (5000) and `STANDING.md` for rules I pin. The prompt carries the policy rather than the memories, so search before assuming.
 
 Save:
 - Preferences and corrections about how to work with me that apply across projects.
@@ -13,9 +13,15 @@ Do not save:
 - Secrets, tokens, credentials, keys, or anything read from credential or `.env` files.
 - Work-specific details: client, employer or customer names, internal URLs, proprietary code or data.
 - Anything the repository already records (code structure, git history, AGENTS.md/CLAUDE.md contents).
-- Task progress or details that only matter to the current session; use the conversation for those.
+- Task progress or details that only matter to the current session.
 
-Write to the daily log only when I ask. Before saving, check whether an existing entry covers it and update that instead of adding a duplicate.
+Look up with `memory_search` or `session_search`; write with `memory_add`, revise with `memory_replace`, delete with `memory_remove`. Before saving, search for an existing entry and replace it instead of adding a duplicate. Something to do later belongs in `todo`, not in memory.
+
+# Scratchpad
+
+Things to fix later live in a file of my own, outside the repository, and injected while it exists. Add and tick items there with the edit tool rather than holding them in a conversation.
+
+@~/.pi/agent/includes/scratchpad.md
 
 # sudo
 

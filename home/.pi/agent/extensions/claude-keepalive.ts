@@ -39,10 +39,7 @@ export default scoped((pi, scope) => {
 	let idleSince = 0;
 	// set while a ping runs: it removes the handler that blocks the ping's tools
 	let unblockTools: (() => void) | undefined;
-	const stop = scope.defer(() => {
-		clearInterval(timer);
-		timer = undefined;
-	});
+	const stop = scope.defer(() => clearInterval(timer));
 
 	pi.on('before_agent_start', (event) => {
 		stop();

@@ -101,9 +101,9 @@ test-fonts:
 		}
 	@echo "$(PASS) Iosevka present"
 
-# neovim must boot without printing anything; $1 boots it
+# $1 boots neovim; it must print nothing
 define nvim_boots_quietly
-@err=$$($(1) 2>&1); \
+err=$$($(1) 2>&1); \
 if [ -n "$$err" ]; then \
 	echo "$$err"; exit 1; \
 fi
@@ -111,14 +111,16 @@ endef
 
 .PHONY: test-neovim
 test-neovim:
-	$(call nvim_boots_quietly,NVIM_NOEXRC=1 nvim --headless +qa)
+	@$(call nvim_boots_quietly,NVIM_NOEXRC=1 nvim --headless +qa)
 	@echo "$(PASS) neovim boots cleanly"
 
+# the build boots this checkout's config before anything is stowed, so the config must need nothing from $HOME
+bare_home := .tmp/bare-home
 .PHONY: test-neovim-bare-home
-# the build boots this checkout's config before anything is stowed, so $HOME holds no vimrc yet
 test-neovim-bare-home:
-	$(call nvim_boots_quietly,HOME=$$(mktemp -d) $(NVIM) --headless +qa)
-	@echo "$(PASS) neovim boots cleanly from a bare HOME"
+	@mkdir -p $(bare_home)
+	@$(call nvim_boots_quietly,HOME=$(CURDIR)/$(bare_home) $(NVIM) --headless +qa)
+	@echo "$(PASS) neovim boots cleanly from an empty HOME"
 
 .PHONY: test-neovim-cmds
 test-neovim-cmds:

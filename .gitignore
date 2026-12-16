@@ -1,4 +1,5 @@
 home/.vim/view/*
+home/.config/vim/view/*
 # !vim/view/~=+dotfiles=+vimrc=
 
 home/.config/ranger/plugins/__init__.*

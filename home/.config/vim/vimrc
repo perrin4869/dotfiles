@@ -1,3 +1,11 @@
+" vim's XDG vimrc drops ~/.vim from 'runtimepath' and 'packpath', where the ftplugins and packs live; neovim
+" keeps its own plugin dirs and must not pick these up
+if !has('nvim')
+  set runtimepath^=~/.vim
+  set runtimepath+=~/.vim/after
+  set packpath^=~/.vim
+endif
+
 "syntax highlighting
 syntax on
 filetype plugin indent on

@@ -1,6 +1,5 @@
--- the vimrc ships beside the nvim config dir, so follow the config dir instead of $HOME: builds point
--- XDG_CONFIG_HOME at a checkout and leave HOME alone, and $HOME/.vimrc only exists once stowed
-vim.cmd.source(vim.fs.normalize(vim.fn.stdpath('config') .. '/../../.vimrc'))
+-- vim's config sits beside neovim's
+vim.cmd.source(vim.fs.joinpath(vim.fs.dirname(vim.fn.stdpath('config')), 'vim', 'vimrc'))
 
 -- This works by default on vim8
 vim.o.mouse = 'a'

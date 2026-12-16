@@ -25,7 +25,7 @@ type Clock = test.MockTimers;
 // a clock under the test's control, reset when disposed; faux streams without timers, so only the extension's ping
 // waits on it. Take it before the session, so the session clears its timer before the clock resets
 function mockClock(): Clock {
-	mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2026, 11, 11) });
+	mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: Date.UTC(2026, 11, 11) });
 	return mock.timers;
 }
 
@@ -61,7 +61,7 @@ test('pings shortly before the hour, and the ping reads the whole prompt from ca
 	await firstTurn(h);
 	await elapse(clock, h, PING_AFTER - 1);
 	assert.equal(pings(h).length, 0);
-	await elapse(clock, h, 1);
+	await elapse(clock, h, MINUTE);
 	const [ping] = pings(h);
 	assert.equal(ping?.display, false);
 	const [first, pinged] = answers(h);
@@ -89,6 +89,28 @@ test('starts the four hours again from a turn of your own', async () => {
 	assert.equal(pings(h).length, 4);
 	for (let i = 0; i < 6; i++) await elapse(clock, h, PING_AFTER);
 	assert.equal(pings(h).length, 8);
+});
+
+test('pings from a tick that arrives inside the late margin', async () => {
+	using clock = mockClock();
+	await using h = await start();
+	h.respond(reply('one'), reply('.'));
+	await firstTurn(h);
+	// a tick two minutes past the deadline still finds the cache warm
+	clock.setTime(Date.now() + PING_AFTER + 2 * MINUTE);
+	await elapse(clock, h, 0);
+	assert.equal(pings(h).length, 1);
+});
+
+test('skips a tick past the late margin, since the cache is gone', async () => {
+	using clock = mockClock();
+	await using h = await start();
+	h.respond(reply('one'));
+	await firstTurn(h);
+	// three minutes past the deadline is past the cache's margin
+	clock.setTime(Date.now() + PING_AFTER + 3 * MINUTE);
+	await elapse(clock, h, 0);
+	assert.equal(pings(h).length, 0);
 });
 
 test('skips a ping the machine slept through, since the cache is gone by then', async () => {

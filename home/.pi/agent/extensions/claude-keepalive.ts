@@ -10,8 +10,11 @@ const PROVIDERS = new Set(['claude-bridge', 'claude-native']);
 const TTL_MS = 60 * 60_000;
 // the margin covers starting Claude Code's turn
 const INTERVAL_MS = 55 * 60_000;
-// a timer later than this, after sleep, finds the cache gone, and a ping would re-write it; pi allows the same
+// a tick this late means the process was frozen past the deadline, so the cache is gone and a ping would re-write
+// it; pi keeps the same half of the margin for its own refreshes
 const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
+// the tick decides where a ping lands, and how soon a resume is noticed, since only its wall-clock check matters
+const TICK_MS = 60_000;
 // pings draw on the plan's usage limits, so they cover a break rather than a night
 const MAX_IDLE_MS = 4 * 60 * 60_000;
 const PROMPT = 'Prompt cache keep-alive: reply with "." only, and do not use tools.';
@@ -34,7 +37,10 @@ export default scoped((pi, scope) => {
 	let idleSince = 0;
 	// set while a ping runs: it removes the handler that blocks the ping's tools
 	let unblockTools: (() => void) | undefined;
-	const stop = scope.defer(() => clearTimeout(timer));
+	const stop = scope.defer(() => {
+		clearInterval(timer);
+		timer = undefined;
+	});
 
 	pi.on('before_agent_start', (event) => {
 		stop();
@@ -60,11 +66,17 @@ export default scoped((pi, scope) => {
 		}
 		const at = last.timestamp + INTERVAL_MS;
 		if (at - idleSince > MAX_IDLE_MS) return;
-		timer = setTimeout(() => {
+		stop();
+		// a tick against the wall clock, not one timeout the length of the interval: a suspended machine resumes the
+		// tick within it, where the timeout keeps counting only the time it was awake and pings long past the cache
+		timer = setInterval(() => {
+			if (Date.now() < at) return;
+			stop();
 			// the cache belongs to the model that wrote it; switching away and back keeps it
 			const model = ctx.model && `${ctx.model.provider}/${ctx.model.id}`;
 			if (ctx.isIdle() && model === `${last.provider}/${last.model}` && Date.now() <= at + LATE_MS)
 				pi.sendMessage({ customType: TYPE, content: PROMPT, display: false }, { triggerTurn: true });
-		}, at - Date.now());
+		}, TICK_MS);
+		timer.unref();
 	});
 });

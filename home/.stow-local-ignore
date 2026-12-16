@@ -8,3 +8,5 @@
 ^/skills-lock\.json$
 \.wget-hsts$
 .config/go/telemetry
+# a submodule's cargo build leaves target/ inside the checkout, which stow links like any other directory
+target$

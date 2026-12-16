@@ -3,13 +3,13 @@
 -- the handle. The child boots this config like any other session, so the plugin under test is loaded the way a user's is.
 local yd = require('yo-dawg')
 local here = require('helpers/here')
+local child_env = require('helpers/env')
 
 local M = {}
 
 local info = debug.getinfo(1, 'S')
 ---@cast info -nil
 local CONFIG = here.dir(info, 2)
-local HOME = vim.fn.fnamemodify(CONFIG, ':h:h')
 local SOCKET = CONFIG .. '/spec/.nvim.sock'
 -- opening a tracked file rather than nothing keeps the dashboard out of the way; the specs only ever look at it
 local SCRATCH = CONFIG .. '/spec/.scratch'
@@ -74,14 +74,10 @@ function M.start()
 		pty = true,
 		width = 80,
 		height = 24,
-		-- the checkout is the child's home, so it boots this config rather than the machine's
-		env = vim.tbl_extend('force', vim.fn.environ(), {
-			HOME = HOME,
+		env = child_env({
 			TERM = 'xterm-256color',
 			-- the child runs on a pty, so 'exrc' would stop it at the trust prompt for the checkout's .nvim.lua
 			NVIM_NOEXRC = '1',
-			-- pi-ide's lock outlives a killed child, so it goes in the runner's temp dir, which Neovim deletes on exit
-			PI_IDE_LOCK_DIR = vim.fn.tempname(),
 		}),
 		on_stdout = function(_, data)
 			answer(data)

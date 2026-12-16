@@ -1,4 +1,4 @@
-import type { ExtensionAPI, ExtensionContext, ModelChangeEntry, SessionEntry } from '@earendil-works/pi-coding-agent';
+import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { Type } from 'typebox';
 import { findModel, ModelRef, modelRef } from '#lib/models';
 import { latestEntry } from '#lib/session';
@@ -29,23 +29,6 @@ const isPlanning = (ctx: ExtensionContext) => latestEntry(ctx, PLAN_STATE_ENTRY,
 const STATE_ENTRY = 'opusplan-state';
 const State = Type.Object({ enabled: Type.Boolean() });
 
-const isModelChange = (e: SessionEntry): e is ModelChangeEntry => e.type === 'model_change';
-const isState = (e: SessionEntry) => e.type === 'custom' && e.customType === STATE_ENTRY;
-
-// pi records every model selection but emits model_select only for a different model, so selecting the current model
-// shows up only as a model_change entry naming the same model as the one before it
-function reselectedModel(ctx: ExtensionContext) {
-	const branch = ctx.sessionManager.getBranch();
-	const since = branch.findLastIndex(isState);
-	let previous: ModelChangeEntry | undefined;
-	for (const [i, entry] of branch.entries()) {
-		if (!isModelChange(entry)) continue;
-		if (i > since && previous?.provider === entry.provider && previous.modelId === entry.modelId) return true;
-		previous = entry;
-	}
-	return false;
-}
-
 export default function (pi: ExtensionAPI) {
 	const isEnabled = (ctx: ExtensionContext) =>
 		latestEntry(ctx, STATE_ENTRY, State)?.enabled ?? readSettings(pi, ctx).enabled;
@@ -54,6 +37,7 @@ export default function (pi: ExtensionAPI) {
 	let switching = false;
 
 	async function follow(ctx: ExtensionContext) {
+		if (!isEnabled(ctx)) return;
 		const settings = readSettings(pi, ctx);
 		const ref = isPlanning(ctx) ? settings.plan : settings.execute;
 		if (ctx.model && modelRef(ctx.model) === ref) return;
@@ -68,6 +52,7 @@ export default function (pi: ExtensionAPI) {
 
 	// reports a bad plan model when the session starts rather than whenever planning begins
 	function checkModels(ctx: ExtensionContext) {
+		if (!isEnabled(ctx)) return;
 		const { plan, execute } = readSettings(pi, ctx);
 		for (const ref of new Set([plan, execute]))
 			if (!findModel(ctx, ref)) ctx.ui.notify(`opusplan: ${ref} is not a known model`, 'warning');
@@ -83,22 +68,18 @@ export default function (pi: ExtensionAPI) {
 		},
 	});
 
-	function disable(ctx: ExtensionContext) {
+	pi.on('model_select', (event, ctx) => {
+		if (switching || event.source === 'restore' || !isEnabled(ctx)) return;
 		record(false);
 		ctx.ui.notify('opusplan disabled', 'info');
-	}
-
-	pi.on('model_select', (event, ctx) => {
-		if (!switching && event.source !== 'restore' && isEnabled(ctx)) disable(ctx);
 	});
 
+	// switches at once, so the footer shows the model the first prompt will use, and selecting the model the session
+	// started on is a change that disables opusplan
 	pi.on('session_start', (_event, ctx) => {
-		if (isEnabled(ctx)) checkModels(ctx);
-	});
-
-	pi.on('before_agent_start', (_event, ctx) => {
-		if (!isEnabled(ctx)) return;
-		if (reselectedModel(ctx)) return disable(ctx);
+		checkModels(ctx);
 		return follow(ctx);
 	});
+
+	pi.on('before_agent_start', (_event, ctx) => follow(ctx));
 }

@@ -36,6 +36,11 @@ test('uses the execute model outside plan mode', async () => {
 	assert.equal(await turn(h), 'execute');
 });
 
+test('switches when the session starts, before the first prompt', async () => {
+	await using h = await start({ projectSettings: ENABLED });
+	assert.equal(h.session.model?.id, 'execute');
+});
+
 test('switches with plan mode', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	await h.session.prompt('/plan start');
@@ -89,19 +94,12 @@ test('switching models disables it', async () => {
 	assert.equal(await turn(h), 'start');
 });
 
-test('selecting the current model disables it', async () => {
+test('selecting the model the session started on disables it', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	await selectModel(h.session, 'start');
 	assert.equal(await turn(h), 'start');
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'start');
-});
-
-test('/opusplan after selecting the current model enables it', async () => {
-	await using h = await start({ projectSettings: ENABLED });
-	await selectModel(h.session, 'start');
-	await h.session.prompt('/opusplan');
-	assert.equal(await turn(h), 'execute');
 });
 
 test('a model switch survives /reload', async () => {
@@ -126,7 +124,7 @@ test('keeps the model and warns when the target is unavailable', async () => {
 		projectSettings: { opusplan: { enabled: true, plan: 'faux/plan', execute: 'faux/missing' } },
 		ui: { notify },
 	});
-	assert.equal(await turn(h), 'start');
+	assert.equal(h.session.model?.id, 'start');
 	assert.deepEqual(
 		notify.mock.calls.map((call) => call.arguments),
 		[

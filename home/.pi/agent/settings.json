@@ -53,7 +53,8 @@
   },
   "contextInclude": {
     "allowedRoots": [
-      "~/.agents"
+      "~/.agents",
+      "~/.pi/agent/includes"
     ]
   },
   "pi-ide": {

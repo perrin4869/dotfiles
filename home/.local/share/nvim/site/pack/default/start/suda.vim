@@ -1,1 +1,1 @@
-../../../../../../../.vim/pack/default/start/suda.vim
+../../../../../../../.config/vim/pack/default/start/suda.vim

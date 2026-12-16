@@ -1,1 +1,1 @@
-../../../.vim/plugin/matchup.vim
+../../vim/plugin/matchup.vim

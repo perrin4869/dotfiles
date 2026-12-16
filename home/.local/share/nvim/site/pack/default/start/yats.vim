@@ -1,1 +1,1 @@
-../../../../../../../.vim/pack/default/start/yats.vim
+../../../../../../../.config/vim/pack/default/start/yats.vim

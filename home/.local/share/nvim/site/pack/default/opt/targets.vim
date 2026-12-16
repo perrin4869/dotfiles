@@ -1,1 +1,1 @@
-../../../../../../../.vim/pack/default/start/targets.vim
+../../../../../../../.config/vim/pack/default/start/targets.vim

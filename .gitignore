@@ -1,4 +1,6 @@
 home/.local/share/vim/view/
+# 'viewdir' falls back here whenever plugins are skipped
+home/.config/vim/view/
 # !vim/view/~=+dotfiles=+vimrc=
 
 home/.config/ranger/plugins/__init__.*

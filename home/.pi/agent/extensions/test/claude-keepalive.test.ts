@@ -91,24 +91,28 @@ test('starts the four hours again from a turn of your own', async () => {
 	assert.equal(pings(h).length, 8);
 });
 
-test('pings from a tick that arrives inside the late margin', async () => {
+// the extension's margin between the ping and expiry, and the lateness it allows: the margin less a tick
+const MARGIN = 5 * MINUTE;
+const LATE_WINDOW = MARGIN - MINUTE;
+
+test('pings on the last tick the margin allows', async () => {
 	using clock = mockClock();
 	await using h = await start();
 	h.respond(reply('one'), reply('.'));
 	await firstTurn(h);
-	// a tick two minutes past the deadline still finds the cache warm
-	clock.setTime(Date.now() + PING_AFTER + 2 * MINUTE);
+	// LATE_WINDOW past the deadline leaves exactly a tick of cache life for the ping's own turn
+	clock.setTime(Date.now() + PING_AFTER + LATE_WINDOW);
 	await elapse(clock, h, 0);
 	assert.equal(pings(h).length, 1);
 });
 
-test('skips a tick past the late margin, since the cache is gone', async () => {
+test('skips a tick past the lateness the margin allows', async () => {
 	using clock = mockClock();
 	await using h = await start();
 	h.respond(reply('one'));
 	await firstTurn(h);
-	// five minutes past the deadline is the cache's expiry
-	clock.setTime(Date.now() + PING_AFTER + 5 * MINUTE);
+	// a second past it, the ping would reach a cache with less than a tick left
+	clock.setTime(Date.now() + PING_AFTER + LATE_WINDOW + 1_000);
 	await elapse(clock, h, 0);
 	assert.equal(pings(h).length, 0);
 });

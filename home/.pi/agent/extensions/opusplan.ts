@@ -37,7 +37,6 @@ export default function (pi: ExtensionAPI) {
 	let switching = false;
 
 	async function follow(ctx: ExtensionContext) {
-		if (!isEnabled(ctx)) return;
 		const settings = readSettings(pi, ctx);
 		const ref = isPlanning(ctx) ? settings.plan : settings.execute;
 		if (ctx.model && modelRef(ctx.model) === ref) return;
@@ -52,7 +51,6 @@ export default function (pi: ExtensionAPI) {
 
 	// reports a bad plan model when the session starts rather than whenever planning begins
 	function checkModels(ctx: ExtensionContext) {
-		if (!isEnabled(ctx)) return;
 		const { plan, execute } = readSettings(pi, ctx);
 		for (const ref of new Set([plan, execute]))
 			if (!findModel(ctx, ref)) ctx.ui.notify(`opusplan: ${ref} is not a known model`, 'warning');
@@ -77,9 +75,10 @@ export default function (pi: ExtensionAPI) {
 	// switches at once, so the footer shows the model the first prompt will use, and selecting the model the session
 	// started on is a change that disables opusplan
 	pi.on('session_start', (_event, ctx) => {
+		if (!isEnabled(ctx)) return undefined;
 		checkModels(ctx);
 		return follow(ctx);
 	});
 
-	pi.on('before_agent_start', (_event, ctx) => follow(ctx));
+	pi.on('before_agent_start', (_event, ctx) => (isEnabled(ctx) ? follow(ctx) : undefined));
 }

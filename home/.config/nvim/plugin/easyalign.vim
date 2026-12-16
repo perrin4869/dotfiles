@@ -1,1 +1,1 @@
-../../../.vim/plugin/easyalign.vim
+../../vim/plugin/easyalign.vim

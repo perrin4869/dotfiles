@@ -1,1 +1,1 @@
-../../../.vim/plugin/colors.vim
+../../vim/plugin/colors.vim

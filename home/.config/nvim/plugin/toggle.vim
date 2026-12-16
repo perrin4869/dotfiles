@@ -1,1 +1,1 @@
-../../../.vim/plugin/toggle.vim
+../../vim/plugin/toggle.vim

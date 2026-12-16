@@ -1,1 +1,1 @@
-../../../.vim/plugin/fugitive.vim
+../../vim/plugin/fugitive.vim

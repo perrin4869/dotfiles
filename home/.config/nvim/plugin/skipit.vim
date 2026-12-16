@@ -1,1 +1,1 @@
-../../../.vim/plugin/skipit.vim
+../../vim/plugin/skipit.vim

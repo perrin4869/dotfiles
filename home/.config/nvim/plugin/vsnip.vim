@@ -1,1 +1,1 @@
-../../../.vim/plugin/vsnip.vim
+../../vim/plugin/vsnip.vim

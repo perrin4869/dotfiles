@@ -109,6 +109,15 @@ if [ -n "$$err" ]; then \
 fi
 endef
 
+# the nvim tree links into the vim one, over and into the packs, so a moved file leaves links dangling
+.PHONY: test-symlinks
+test-symlinks:
+	@broken=$$(git ls-files -s -- home/.config/nvim home/.config/vim home/.local/share/nvim home/.local/bin \
+		| awk '$$1 == "120000" { print $$4 }' \
+		| while IFS= read -r p; do [ -e "$$p" ] || echo "$$p"; done); \
+	if [ -n "$$broken" ]; then echo "$$broken"; exit 1; fi
+	@echo "$(PASS) every vim and nvim symlink resolves"
+
 .PHONY: test-neovim
 test-neovim:
 	@$(call nvim_boots_quietly,NVIM_NOEXRC=1 nvim --headless +qa)
@@ -171,6 +180,7 @@ test: \
 	test-interface-config \
 	test-cron \
 	test-fonts \
+	test-symlinks \
 	test-neovim \
 	test-neovim-bare-home \
 	test-neovim-cmds \

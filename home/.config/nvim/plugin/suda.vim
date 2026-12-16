@@ -1,1 +1,1 @@
-../../../.vim/plugin/suda.vim
+../../vim/plugin/suda.vim

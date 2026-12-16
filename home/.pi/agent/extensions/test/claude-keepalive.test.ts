@@ -112,7 +112,7 @@ test('skips a tick past the lateness the margin allows', async () => {
 	h.respond(reply('one'));
 	await firstTurn(h);
 	// a second past it, the ping would reach a cache with less than a tick left
-	clock.setTime(Date.now() + PING_AFTER + LATE_WINDOW + 1_000);
+	clock.setTime(Date.now() + PING_AFTER + LATE_WINDOW + 1);
 	await elapse(clock, h, 0);
 	assert.equal(pings(h).length, 0);
 });

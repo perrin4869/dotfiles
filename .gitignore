@@ -1,5 +1,4 @@
-home/.vim/view/*
-home/.config/vim/view/*
+home/.local/share/vim/view/
 # !vim/view/~=+dotfiles=+vimrc=
 
 home/.config/ranger/plugins/__init__.*
@@ -37,7 +36,12 @@ home/.local/share/nvim/site/queries/
 home/.local/share/nvim/avante/
 
 # these get generated when running neovim with HOME=./home
-home/.local/state/
+home/.local/state/*
+# except vim's, whose dirs are tracked so stow can create them
+!home/.local/state/vim/
+home/.local/state/vim/*
+!home/.local/state/vim/swap/
+!home/.local/state/vim/backup/
 home/.cache
 
 home/.npm/

@@ -1,5 +1,4 @@
-home/.local/share/vim/view/
-# 'viewdir' falls back here whenever plugins are skipped
+# vim's default 'viewdir', since vim only uses $XDG_CONFIG_HOME
 home/.config/vim/view/
 # !vim/view/~=+dotfiles=+vimrc=
 

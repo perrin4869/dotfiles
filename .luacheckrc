@@ -3,7 +3,7 @@
 max_comment_line_length = 180
 
 -- lua-types declares globals for the type checker; it is never run
-exclude_files = { 'home/.local/share/', 'home/.vim/undo', 'home/.vim/pack', 'home/.config/nvim/spec/libs' }
+exclude_files = { 'home/.local/share/', 'home/.config/vim/pack', 'home/.config/nvim/spec/libs' }
 
 -- busted provides these to specs, which run under nlua
 files['home/.config/nvim/spec/'] = {

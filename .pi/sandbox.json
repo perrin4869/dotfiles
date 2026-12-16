@@ -8,15 +8,16 @@
     "denyRead": [
       "./home/.npmrc",
       "./home/.npmrc.local",
-      "./home/.vim/undo",
-      "./home/.vim/backup",
+      "./home/.local/share/vim/undo",
+      "./home/.local/state/vim/swap",
+      "./home/.local/state/vim/backup",
       "./home/.local/share/nvim/undo"
     ],
     "allowRead": [
       "~/.local/share/nvim/mason",
       "~/.local/share/nvim/site",
       "~/.config/nvim",
-      "~/.vimrc"
+      "~/.config/vim/vimrc"
     ]
   }
 }

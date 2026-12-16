@@ -52,7 +52,7 @@ MASON_REGISTRY_ROOT = $(NVIM_DATA_DIRECTORY)/mason-registry
 export PATH := $(PATH):$(CURDIR)/$(MASON_ROOT)/bin
 TELESCOPE_FZF_NATIVE_ROOT = $(NVIM_DATA_DIRECTORY)/site/pack/default/start/telescope-fzf-native.nvim
 NVIM_DIFFTASTIC_ROOT = $(NVIM_DATA_DIRECTORY)/site/pack/default/opt/difftastic.nvim
-VIM_JSDOC_ROOT = home/.vim/pack/default/start/vim-jsdoc
+VIM_JSDOC_ROOT = home/.config/vim/pack/default/start/vim-jsdoc
 
 GITFLOW_ROOT = $(DEPS)/gitflow
 CRONTAB_SRC := $(CRON)/crontab

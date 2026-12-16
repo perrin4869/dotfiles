@@ -1,4 +1,5 @@
-vim.cmd.source('~/.vimrc')
+-- vim's config sits beside neovim's
+vim.cmd.source(vim.fs.joinpath(vim.fs.dirname(vim.fn.stdpath('config')), 'vim', 'vimrc'))
 
 -- This works by default on vim8
 vim.o.mouse = 'a'

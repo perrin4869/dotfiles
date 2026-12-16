@@ -9,6 +9,9 @@ $($1_target): $($1_package_yaml) | dirs
 	$(call require,nvim)
 	@# avoid needing telescope-fzf-native built by disabling telescope
 	DEFER_DISABLE_TELESCOPE=true $(NVIM) --headless -c "MasonInstall $1" -c q
+	@# mason cquits when the install fails, but a config that breaks before the command runs still exits cleanly with
+	@# nothing installed
+	@test -x $$@ || { echo "MasonInstall $1 left nothing at $$@"; exit 1; }
 	@# MasonInstall leaves the binary it installed alone, so a package.yaml newer than it would reinstall on every run;
 	@# touch it only in that state, leaving an up-to-date package's mtime as it is
 	@if [ -e $$@ ] && [ $$< -nt $$@ ]; then touch $$@; fi

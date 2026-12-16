@@ -288,6 +288,14 @@ export function stubTools(...names: string[]): ExtensionFactory {
 	};
 }
 
+// selects another model of the session's provider the way /model does
+export function selectModel(session: AgentSession, id: string) {
+	const provider = session.model?.provider;
+	const model = provider === undefined ? undefined : session.modelRuntime.getModel(provider, id);
+	if (!model) throw new Error(`no ${provider} model ${id}`);
+	return session.setModel(model);
+}
+
 // turns a tool off through pi's own tool selection, as an extension that toggles its tools does
 export const deactivateTool = (session: AgentSession, name: string) =>
 	session.setActiveToolsByName(session.getActiveToolNames().filter((active) => active !== name));

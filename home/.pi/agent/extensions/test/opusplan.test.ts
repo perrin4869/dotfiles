@@ -8,6 +8,7 @@ import {
 	type NotifyListener,
 	type BindOptions,
 	packageExtension,
+	selectModel,
 	startSession,
 } from './harness.ts';
 
@@ -33,6 +34,11 @@ test('does nothing unless enabled', async () => {
 test('uses the execute model outside plan mode', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	assert.equal(await turn(h), 'execute');
+});
+
+test('switches when the session starts, before the first prompt', async () => {
+	await using h = await start({ projectSettings: ENABLED });
+	assert.equal(h.session.model?.id, 'execute');
 });
 
 test('switches with plan mode', async () => {
@@ -83,9 +89,15 @@ test('/opusplan keeps an enable from the settings', async () => {
 test('switching models disables it', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	assert.equal(await turn(h), 'execute');
-	const model = h.session.modelRuntime.getModel('faux', 'start');
-	assert.ok(model);
-	await h.session.setModel(model);
+	await selectModel(h.session, 'start');
+	await h.session.prompt('/plan start');
+	assert.equal(await turn(h), 'start');
+});
+
+test('selecting the model the session started on disables it', async () => {
+	await using h = await start({ projectSettings: ENABLED });
+	await selectModel(h.session, 'start');
+	assert.equal(await turn(h), 'start');
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'start');
 });
@@ -93,9 +105,7 @@ test('switching models disables it', async () => {
 test('a model switch survives /reload', async () => {
 	await using h = await start({ projectSettings: ENABLED });
 	assert.equal(await turn(h), 'execute');
-	const model = h.session.modelRuntime.getModel('faux', 'start');
-	assert.ok(model);
-	await h.session.setModel(model);
+	await selectModel(h.session, 'start');
 	await h.session.reload();
 	assert.equal(await turn(h), 'start');
 });
@@ -114,7 +124,7 @@ test('keeps the model and warns when the target is unavailable', async () => {
 		projectSettings: { opusplan: { enabled: true, plan: 'faux/plan', execute: 'faux/missing' } },
 		ui: { notify },
 	});
-	assert.equal(await turn(h), 'start');
+	assert.equal(h.session.model?.id, 'start');
 	assert.deepEqual(
 		notify.mock.calls.map((call) => call.arguments),
 		[

@@ -11,6 +11,7 @@ import {
 	type Harness,
 	type HarnessOptions,
 	scriptedFaux,
+	selectModel,
 	startSession,
 	stubTools,
 	systemMessagesFirst,
@@ -142,7 +143,7 @@ async function switching(clock: Clock, ...ids: string[]) {
 	const h = await start({ models: [{ id: 'opus' }, { id: 'sonnet' }], model: 'opus' });
 	h.respond(reply('one'), reply('.'));
 	await firstTurn(h);
-	for (const id of ids) await h.session.setModel(h.session.modelRuntime.getModel('claude-bridge', id)!);
+	for (const id of ids) await selectModel(h.session, id);
 	await elapse(clock, h, PING_AFTER);
 	return h;
 }

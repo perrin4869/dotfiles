@@ -58,11 +58,11 @@ export default function (pi: ExtensionAPI) {
 
 	pi.registerCommand('opusplan', {
 		description: 'Enable opusplan: plan on one model, implement on another; switching models disables it',
-		handler: async (_args, ctx) => {
+		handler: (_args, ctx) => {
 			record(true);
 			ctx.ui.notify('opusplan enabled', 'info');
 			checkModels(ctx);
-			await follow(ctx);
+			return follow(ctx);
 		},
 	});
 
@@ -72,11 +72,13 @@ export default function (pi: ExtensionAPI) {
 		ctx.ui.notify('opusplan disabled', 'info');
 	});
 
+	// switches at once, so the footer shows the model the first prompt will use, and selecting the model the session
+	// started on is a change that disables opusplan
 	pi.on('session_start', (_event, ctx) => {
-		if (isEnabled(ctx)) checkModels(ctx);
+		if (!isEnabled(ctx)) return undefined;
+		checkModels(ctx);
+		return follow(ctx);
 	});
 
-	pi.on('before_agent_start', async (_event, ctx) => {
-		if (isEnabled(ctx)) await follow(ctx);
-	});
+	pi.on('before_agent_start', (_event, ctx) => (isEnabled(ctx) ? follow(ctx) : undefined));
 }

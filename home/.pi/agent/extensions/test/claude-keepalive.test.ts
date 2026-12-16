@@ -25,7 +25,7 @@ type Clock = test.MockTimers;
 // a clock under the test's control, reset when disposed; faux streams without timers, so only the extension's ping
 // waits on it. Take it before the session, so the session clears its timer before the clock resets
 function mockClock(): Clock {
-	mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: Date.UTC(2026, 11, 11) });
+	mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.UTC(2026, 11, 11) });
 	return mock.timers;
 }
 

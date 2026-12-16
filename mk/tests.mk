@@ -147,7 +147,9 @@ $(LUAROCKS_CONFIG):
 # the specs run in nlua, a child of busted that only inherits the environment: export what `luarocks path` prints
 .PHONY: test-nvim-spec
 test-nvim-spec: $(LUAROCKS_CONFIG)
-	@eval "$$(luarocks path)" && luarocks test && echo "$(PASS) the nvim specs pass"
+	@# spec children get a throwaway home, which Neovim keeps in its temp dir: under .tmp, not in the system one
+	@mkdir -p .tmp
+	@eval "$$(luarocks path)" && TMPDIR=$(CURDIR)/.tmp luarocks test && echo "$(PASS) the nvim specs pass"
 
 .PHONY: test-stylua
 # stylua only picks up *.lua by itself, and .busted, .luacheckrc and the rockspec are Lua too; .styluaignore holds the

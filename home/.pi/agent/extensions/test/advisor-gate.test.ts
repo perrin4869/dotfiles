@@ -62,24 +62,6 @@ test('keeps the advisor and the gate out of the prompt by default', async () => 
 	assert.ok(!offered.has('advisor') && !offered.has('advisor_gate'), [...offered].join());
 });
 
-// opusplan switches models while the run starts, which makes rpiv-advisor re-add its tool
-test('keeps the advisor out when another extension switches models', async () => {
-	await using h = await startSession({
-		extensions: [await packageExtension('@juicesharp/rpiv-advisor'), extension('advisor-gate'), extension('opusplan')],
-		models: [{ id: 'executor' }, { id: 'reviewer' }, { id: 'target' }],
-		model: 'executor',
-		projectSettings: { opusplan: { enabled: true, execute: 'faux/target' } },
-	});
-	let offered = new Set<string>();
-	h.respond((context) => {
-		offered = offered.union(toolNames(context));
-		return fauxAssistantMessage('done');
-	});
-	await h.session.prompt('go');
-	assert.equal(h.session.model?.id, 'target');
-	assert.ok(!offered.has('advisor'), [...offered].join());
-});
-
 test('hides the advisor by default', async () => {
 	assert.equal(await offersAdvisorIn(), false);
 });

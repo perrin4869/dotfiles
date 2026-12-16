@@ -6,7 +6,6 @@
 		"opusplan": {
 			"type": "object",
 			"properties": {
-				"enabled": { "type": "boolean", "default": false },
 				"plan": {
 					"type": "string",
 					"pattern": "^[^/]+/.+$",

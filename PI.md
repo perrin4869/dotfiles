@@ -47,12 +47,13 @@ Per session: `/model`, or `Alt+P` / `Alt+Shift+P` to cycle.
 
 Plans on one model and implements on another, like Claude Code's `opusplan`. It follows `/plan` (pi-plan-mode), including the fresh implementation session.
 
-Off by default. Enable per project:
+It is a model, `opusplan/opusplan`. Select it with `/model`, or make it a project's default in `.pi/settings.json`:
 
 ```json
 {
+  "defaultProvider": "opusplan",
+  "defaultModel": "opusplan",
   "opusplan": {
-    "enabled": true,
     "plan": "claude-bridge/claude-opus-5-5",
     "execute": "claude-bridge/claude-sonnet-5-5"
   }
@@ -61,9 +62,10 @@ Off by default. Enable per project:
 
 * `plan` and `execute` are optional, as `provider/model`. The defaults are shown above.
 * Each field can also be set globally. A project value overrides only that field.
-* When it is enabled, at session start or by `/opusplan`, it warns about a `plan` or `execute` model pi doesn't know.
+* Selecting it warns about a `plan` or `execute` model pi doesn't know. A request routed to an unknown model fails.
+* The footer shows the model each response came from, for example `opusplan → claude-sonnet-5-5`.
 
-`/opusplan` enables it for the running pi process, overriding the settings until pi exits. Switching models (`/model`, cycling) disables it the same way.
+Selecting any other model turns it off, including the plan or execute model it was answering on.
 
 ---
 

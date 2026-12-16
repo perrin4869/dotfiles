@@ -10,11 +10,13 @@ const PROVIDERS = new Set(['claude-bridge', 'claude-native']);
 const TTL_MS = 60 * 60_000;
 // the margin covers starting Claude Code's turn
 const INTERVAL_MS = 55 * 60_000;
-// a tick this late means the process was frozen past the deadline, so the cache is gone and a ping would re-write
-// it; pi keeps the same half of the margin for its own refreshes
-const LATE_MS = (TTL_MS - INTERVAL_MS) / 2;
+// the margin between the ping and the cache's expiry
+const MARGIN_MS = TTL_MS - INTERVAL_MS;
 // the tick decides where a ping lands, and how soon a resume is noticed, since only its wall-clock check matters
 const TICK_MS = 60_000;
+// a tick can land a whole tick late, and the rest of the margin is what the ping's own turn takes to reach the cache
+// before it expires
+const LATE_MS = MARGIN_MS - TICK_MS;
 // pings draw on the plan's usage limits, so they cover a break rather than a night
 const MAX_IDLE_MS = 4 * 60 * 60_000;
 const PROMPT = 'Prompt cache keep-alive: reply with "." only, and do not use tools.';

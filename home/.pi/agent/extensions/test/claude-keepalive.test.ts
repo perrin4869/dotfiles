@@ -107,8 +107,8 @@ test('skips a tick past the late margin, since the cache is gone', async () => {
 	await using h = await start();
 	h.respond(reply('one'));
 	await firstTurn(h);
-	// three minutes past the deadline is past the cache's margin
-	clock.setTime(Date.now() + PING_AFTER + 3 * MINUTE);
+	// five minutes past the deadline is the cache's expiry
+	clock.setTime(Date.now() + PING_AFTER + 5 * MINUTE);
 	await elapse(clock, h, 0);
 	assert.equal(pings(h).length, 0);
 });

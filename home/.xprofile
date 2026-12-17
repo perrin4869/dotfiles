@@ -148,7 +148,7 @@ pidof NetworkManager >/dev/null && run_bg_guarded nm-applet
 
 # bashism
 # a monitor may be connected but not have a resolution
-# match the resultion format with grep to ensure we check a monitor that is being used
+# match the resolution format with grep to ensure we check a monitor that is being used
 if have xrandr && [[ 
     "$(
       xrandr | 

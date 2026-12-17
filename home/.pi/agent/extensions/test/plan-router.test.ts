@@ -8,6 +8,7 @@ import {
 	type HarnessOptions,
 	type NotifyListener,
 	packageExtension,
+	selectModel,
 	startSession,
 } from './harness.ts';
 
@@ -25,11 +26,7 @@ const start = (options: Partial<HarnessOptions & BindOptions> = {}) =>
 		...options,
 	});
 
-async function selectRouter(h: Harness) {
-	const model = h.session.modelRuntime.getModel('plan-router', 'auto');
-	assert.ok(model);
-	await h.session.setModel(model);
-}
+const selectRouter = (h: Harness) => selectModel(h.session, 'auto', 'plan-router');
 
 // the model that answered a turn, which differs from the selection while the router routes
 async function turn(h: Harness) {
@@ -64,10 +61,7 @@ test('selecting the model it answers on turns it off', async () => {
 	await using h = await start();
 	await selectRouter(h);
 	assert.equal(await turn(h), 'execute');
-	// a faux model, since the session is on the router's provider
-	const model = h.session.modelRuntime.getModel('faux', 'execute');
-	assert.ok(model);
-	await h.session.setModel(model);
+	await selectModel(h.session, 'execute', 'faux');
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'execute');
 });

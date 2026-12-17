@@ -66,10 +66,21 @@ test('selecting the model it answers on turns it off', async () => {
 	assert.equal(await turn(h), 'execute');
 });
 
-test('project settings override global ones per field', async () => {
-	await using h = await start({ globalSettings: SETTINGS, projectSettings: { planRouter: { execute: 'faux/start' } } });
+test('a project overrides one model and keeps the global other', async () => {
+	await using h = await start({ globalSettings: SETTINGS, projectSettings: { planRouter: { plan: 'faux/start' } } });
 	await selectRouter(h);
+	assert.equal(await turn(h), 'execute');
+	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'start');
+});
+
+test('combines a global execute model with a project plan model', async () => {
+	await using h = await start({
+		globalSettings: { planRouter: { execute: 'faux/execute' } },
+		projectSettings: { planRouter: { plan: 'faux/plan' } },
+	});
+	await selectRouter(h);
+	assert.equal(await turn(h), 'execute');
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'plan');
 });
@@ -118,50 +129,35 @@ test('warns when plan and execute are the same model', async () => {
 	);
 });
 
-test('warns until both models are set, and fails the requests', async () => {
-	const notify = mock.fn<NotifyListener>();
-	await using h = await start({ projectSettings: {}, ui: { notify } });
-	await selectRouter(h);
-	assert.deepEqual(
-		notify.mock.calls.map((call) => call.arguments),
-		[['plan-router: set planRouter.plan and planRouter.execute in settings', 'warning']],
-	);
+// the error a request fails with
+async function failedRequest(h: Harness) {
 	await h.session.prompt('go');
 	const last = h.session.messages.findLast((m) => m.role === 'assistant');
 	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
-	assert.match(
-		last?.role === 'assistant' ? (last.errorMessage ?? '') : '',
-		/set planRouter\.plan and planRouter\.execute/,
-	);
+	return last?.role === 'assistant' ? (last.errorMessage ?? '') : '';
+}
+
+test('reports missing settings when selected, and fails its requests', async () => {
+	const errors: string[] = [];
+	await using h = await start({ projectSettings: {}, onError: (error) => void errors.push(error.error) });
+	await selectRouter(h);
+	const message = 'invalid settings: planRouter must have required properties plan, execute';
+	assert.deepEqual(errors, [message]);
+	assert.match(await failedRequest(h), new RegExp(message));
 });
 
-test('treats a section with one model as invalid', async () => {
-	const notify = mock.fn<NotifyListener>();
-	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan' } }, ui: { notify } });
+test('reports a section with one model as invalid', async () => {
+	const errors: string[] = [];
+	await using h = await start({
+		projectSettings: { planRouter: { plan: 'faux/plan' } },
+		onError: (error) => void errors.push(error.error),
+	});
 	await selectRouter(h);
-	assert.deepEqual(
-		notify.mock.calls.map((call) => call.arguments),
-		[
-			['ignoring invalid settings: planRouter must have required properties execute', 'warning'],
-			['plan-router: set planRouter.plan and planRouter.execute in settings', 'warning'],
-		],
-	);
+	assert.deepEqual(errors, ['invalid settings: planRouter must have required properties execute']);
 });
 
 test('fails the request when the model to answer on is unknown', async () => {
 	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan', execute: 'faux/missing' } } });
 	await selectRouter(h);
-	await h.session.prompt('go');
-	const last = h.session.messages.findLast((m) => m.role === 'assistant');
-	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
-	assert.match(last?.role === 'assistant' ? (last.errorMessage ?? '') : '', /faux\/missing is not a known model/);
-});
-
-test('warns once about invalid settings', async () => {
-	const notify = mock.fn<NotifyListener>();
-	await using h = await start({ projectSettings: { planRouter: { plan: 'no-provider' } }, ui: { notify } });
-	await selectRouter(h);
-	// routing the request reads the settings again
-	await h.session.prompt('go');
-	assert.equal(notify.mock.calls.filter((call) => call.arguments[0].startsWith('ignoring invalid settings')).length, 1);
+	assert.match(await failedRequest(h), /faux\/missing is not a known model/);
 });

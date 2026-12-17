@@ -2,13 +2,12 @@ import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-a
 import { Type } from 'typebox';
 import { findModel, ModelRef } from '#lib/models';
 import { latestEntry } from '#lib/session';
-import { defineOptionalSettings } from '#lib/settings';
+import { defineSettings } from '#lib/settings';
 
 // A model to select that answers on one model while pi-plan-mode is planning and on another otherwise, like Claude
 // Code's opusplan for any provider. Selecting any other model turns it off.
-// no defaults: which models suit each phase depends on the user's plans and providers
-const readSettings = defineOptionalSettings('planRouter', Type.Object({ plan: ModelRef, execute: ModelRef }));
-const UNSET = 'plan-router: set planRouter.plan and planRouter.execute in settings';
+// No defaults: which models suit each phase depends on the user's plans and providers
+const readSettings = defineSettings('planRouter', Type.Object({ plan: ModelRef, execute: ModelRef }));
 
 const MODEL = { provider: 'plan-router', id: 'auto' };
 
@@ -24,13 +23,9 @@ const isPlanning = (ctx: ExtensionContext) => latestEntry(ctx, PLAN_STATE_ENTRY,
 const isSelected = (ctx: ExtensionContext) => ctx.model?.provider === MODEL.provider && ctx.model.id === MODEL.id;
 
 export default function (pi: ExtensionAPI) {
-	// reports a bad plan model when it is selected rather than whenever planning begins
+	// on selection, so a bad plan model shows up before planning starts
 	function checkModels(ctx: ExtensionContext) {
-		const settings = readSettings(pi, ctx);
-		if (!settings) {
-			ctx.ui.notify(UNSET, 'warning');
-			return;
-		}
+		const settings = readSettings(pi);
 		const refs = new Set([settings.plan, settings.execute]);
 		if (refs.size === 1)
 			ctx.ui.notify(`plan-router: plan and execute are both ${settings.plan}; select it directly instead`, 'warning');
@@ -44,8 +39,7 @@ export default function (pi: ExtensionAPI) {
 		// passed through; pi clamps it to what the routed model supports
 		thinkingLevels: ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
 		route(request, ctx) {
-			const settings = readSettings(pi, ctx);
-			if (!settings) throw new Error(UNSET);
+			const settings = readSettings(pi);
 			const ref = isPlanning(ctx) ? settings.plan : settings.execute;
 			const model = findModel(ctx, ref);
 			if (!model) throw new Error(`plan-router: ${ref} is not a known model`);

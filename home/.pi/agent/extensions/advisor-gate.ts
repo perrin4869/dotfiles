@@ -15,8 +15,8 @@ const ADVISOR = 'advisor';
 
 export default function (pi: ExtensionAPI) {
 	let enabled = false;
-	pi.on('session_start', (_event, ctx) => {
-		enabled = readSettings(pi, ctx).enabled;
+	pi.on('session_start', () => {
+		enabled = readSettings(pi).enabled;
 	});
 
 	pi.registerTool({

@@ -31,7 +31,10 @@ export default function (pi: ExtensionAPI) {
 	// reports a bad plan model when it is selected rather than whenever planning begins
 	function checkModels(ctx: ExtensionContext) {
 		const { plan, execute } = readSettings(pi, ctx);
-		for (const ref of [plan, execute])
+		const refs = new Set([plan, execute]);
+		if (refs.size === 1)
+			ctx.ui.notify(`plan-router: plan and execute are both ${plan}; select it directly instead`, 'warning');
+		for (const ref of refs)
 			if (!findModel(ctx, ref)) ctx.ui.notify(`plan-router: ${ref} is not a known model`, 'warning');
 	}
 

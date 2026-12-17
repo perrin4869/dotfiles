@@ -111,6 +111,19 @@ test('warns about an unknown model when selected', async () => {
 	);
 });
 
+test('warns when plan and execute are the same model', async () => {
+	const notify = mock.fn<NotifyListener>();
+	await using h = await start({
+		projectSettings: { planRouter: { plan: 'faux/plan', execute: 'faux/plan' } },
+		ui: { notify },
+	});
+	await selectRouter(h);
+	assert.deepEqual(
+		notify.mock.calls.map((call) => call.arguments),
+		[['plan-router: plan and execute are both faux/plan; select it directly instead', 'warning']],
+	);
+});
+
 test('fails the request when the model to answer on is unknown', async () => {
 	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan', execute: 'faux/missing' } } });
 	await selectRouter(h);

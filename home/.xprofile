@@ -72,8 +72,8 @@ run_bg_guarded yubikey-touch-detector --notify
 run_bg_guarded yubikey-touch-sound
 run_bg_guarded xscreensaver -no-splash
 run_bg_guarded udiskie --tray
-run_bg_guarded "$GEOCLUE2" # required for redshift
-run_bg_guarded redshift-gtk
+run_bg_guarded "$GEOCLUE2" # required for gammastep
+run_bg_guarded gammastep-indicator
 run_bg_guarded joystickwake --loglevel debug
 [[ ${IM:-} == "ibus" ]] && run_guarded ibus-daemon -d -r --xim
 [[ ${IM:-} == "fcitx" ]] && run_guarded "$FCITX" -d -r

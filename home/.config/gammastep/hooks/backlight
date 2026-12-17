@@ -1,19 +1,19 @@
 #!/bin/sh
-# redshift hook: dim the backlight along with the day/night cycle, via acpilight's
+# gammastep hook: dim the backlight along with the day/night cycle, via acpilight's
 # xbacklight (see deps/acpilight, README). Portable across machines: acpilight
 # enumerates both native ACPI panels (/sys/class/backlight/<panel>) and, once the
 # ddcci-driver-linux kernel module is loaded, DDC/CI-controlled external monitors
 # (/sys/class/backlight/ddcci*) under the same interface.
 #
-# Called by redshift as: backlight period-changed <old-period> <new-period>
+# Called by gammastep as: backlight period-changed <old-period> <new-period>
 set -u
 
 brightness_day=70
 brightness_transition=50
 brightness_night=30
-# redshift sets period to "none" (and fires this same period-changed hook)
-# when disabled via SIGUSR1/the redshift-gtk tray toggle, alongside resetting
-# color settings to neutral -- restore full brightness to match.
+# gammastep sets period to "none" (and fires this same period-changed hook)
+# when disabled via SIGUSR1/the gammastep-indicator tray toggle, alongside
+# resetting color settings to neutral -- restore full brightness to match.
 brightness_default=100
 
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -29,7 +29,7 @@ case "${3:-}" in
 esac
 
 # Recorded so rc.local can apply it once DDC/CI monitors finish registering after this ran.
-[ -n "${XDG_RUNTIME_DIR:-}" ] && printf '%s\n' "$brightness" > "$XDG_RUNTIME_DIR/redshift-brightness"
+[ -n "${XDG_RUNTIME_DIR:-}" ] && printf '%s\n' "$brightness" > "$XDG_RUNTIME_DIR/gammastep-brightness"
 
 # Only look at actual display backlights, never acpilight's /sys/class/leds
 # fallback (keyboard/capslock/etc. LEDs) -- on a machine with no backlight

@@ -32,8 +32,9 @@ const selectRouter = (h: Harness) => selectModel(h.session, 'auto', 'plan-router
 async function turn(h: Harness) {
 	h.respond(fauxAssistantMessage('ok'));
 	await h.session.prompt('go');
-	const last = h.session.messages.findLast((m) => m.role === 'assistant');
-	return last?.role === 'assistant' ? last.model : undefined;
+	const last = h.session.messages.at(-1);
+	assert.ok(last?.role === 'assistant');
+	return last.model;
 }
 
 test('does nothing unless selected', async () => {
@@ -132,9 +133,10 @@ test('warns when plan and execute are the same model', async () => {
 // the error a request fails with
 async function failedRequest(h: Harness) {
 	await h.session.prompt('go');
-	const last = h.session.messages.findLast((m) => m.role === 'assistant');
-	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
-	return last?.role === 'assistant' ? (last.errorMessage ?? '') : '';
+	const last = h.session.messages.at(-1);
+	assert.ok(last?.role === 'assistant');
+	assert.equal(last.stopReason, 'error');
+	return last.errorMessage ?? '';
 }
 
 test('reports missing settings when selected, and fails its requests', async () => {

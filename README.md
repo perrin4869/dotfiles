@@ -31,7 +31,7 @@ In addition, the following third-party system dependencies are assumed to be pre
 - `dunst`
 - `xscreensaver`
 - `udiskie`
-- `redshift-gtk`
+- `gammastep`
 - `ibus`
 - `fcitx5`
 - `fcitx5-mozc`
@@ -109,7 +109,7 @@ Notes:
 
 ### Backlight control (acpilight)
 
-[`acpilight`](https://gitlab.com/wavexx/acpilight) provides a backward-compatible `xbacklight` replacement that controls brightness via `/sys/class/backlight` instead of X11's RandR `Backlight` property, so it works for laptop panels the RandR property was never wired up for, and it's driven by a redshift hook ([`home/.config/redshift/hooks/backlight`](home/.config/redshift/hooks/backlight)) that dims the display along with the day/night cycle.
+[`acpilight`](https://gitlab.com/wavexx/acpilight) provides a backward-compatible `xbacklight` replacement that controls brightness via `/sys/class/backlight` instead of X11's RandR `Backlight` property, so it works for laptop panels the RandR property was never wired up for, and it's driven by a gammastep hook ([`home/.config/gammastep/hooks/backlight`](home/.config/gammastep/hooks/backlight)) that dims the display along with the day/night cycle.
 
 Controlling an external/desktop monitor's brightness this way additionally requires the **`ddcci-driver-linux`** kernel module, which exposes DDC/CI-controlled monitors under `/sys/class/backlight/ddcci*` (the same interface as a native panel), so the same hook script works unmodified on both a laptop (native panel) and a desktop (DDC/CI monitor):
 

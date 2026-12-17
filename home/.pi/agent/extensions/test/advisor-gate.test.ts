@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { env } from 'node:process';
 import { test } from 'node:test';
-import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
 import {
 	extension,
 	type Harness,
@@ -63,19 +62,19 @@ test('keeps the advisor and the gate out of the prompt by default', async () => 
 	assert.ok(!offered.has('advisor') && !offered.has('advisor_gate'), [...offered].join());
 });
 
-// switches models as a run starts, which makes rpiv-advisor re-add its tool to that run's active tools
-const switchOnStart: ExtensionFactory = (pi) => {
-	pi.on('before_agent_start', async (_event, ctx) => {
-		const target = ctx.modelRegistry.find('faux', 'target');
-		if (!target) throw new Error('no faux model target');
-		await pi.setModel(target);
-	});
-};
-
 test('keeps the advisor out when another extension switches models', async () => {
 	await using h = await startSession({
 		extensions: [await packageExtension('@juicesharp/rpiv-advisor'), extension('advisor-gate')],
-		factories: [switchOnStart],
+		// switches models as a run starts, which makes rpiv-advisor re-add its tool to that run's active tools
+		factories: [
+			(pi) => {
+				pi.on('before_agent_start', async (_event, ctx) => {
+					const target = ctx.modelRegistry.find('faux', 'target');
+					if (!target) throw new Error('no faux model target');
+					await pi.setModel(target);
+				});
+			},
+		],
 		models: [{ id: 'executor' }, { id: 'reviewer' }, { id: 'target' }],
 		model: 'executor',
 	});

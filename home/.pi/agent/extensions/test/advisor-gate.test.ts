@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { env } from 'node:process';
 import { test } from 'node:test';
+import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
 import {
 	extension,
 	type Harness,
@@ -60,6 +61,31 @@ test('keeps the advisor and the gate out of the prompt by default', async () => 
 	await using h = await start();
 	const offered = await offeredTools(h);
 	assert.ok(!offered.has('advisor') && !offered.has('advisor_gate'), [...offered].join());
+});
+
+// switches models as a run starts, which makes rpiv-advisor re-add its tool to that run's active tools
+const switchOnStart: ExtensionFactory = (pi) => {
+	pi.on('before_agent_start', async (_event, ctx) => {
+		const target = ctx.modelRegistry.find('faux', 'target');
+		if (target && ctx.model?.id !== 'target') await pi.setModel(target);
+	});
+};
+
+test('keeps the advisor out when another extension switches models', async () => {
+	await using h = await startSession({
+		extensions: [await packageExtension('@juicesharp/rpiv-advisor'), extension('advisor-gate')],
+		factories: [switchOnStart],
+		models: [{ id: 'executor' }, { id: 'reviewer' }, { id: 'target' }],
+		model: 'executor',
+	});
+	let offered = new Set<string>();
+	h.respond((context) => {
+		offered = offered.union(toolNames(context));
+		return fauxAssistantMessage('done');
+	});
+	await h.session.prompt('go');
+	assert.equal(h.session.model?.id, 'target');
+	assert.ok(!offered.has('advisor'), [...offered].join());
 });
 
 test('hides the advisor by default', async () => {

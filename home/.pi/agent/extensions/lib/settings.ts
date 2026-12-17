@@ -35,21 +35,29 @@ export function definedSettings(): Map<string, TObject> {
 	return created;
 }
 
-// A reader for a top-level key of pi's settings.json owned by one of our extensions, with a default for every field.
+// A reader for a top-level key of pi's settings.json owned by one of our extensions, for a section whose fields have
+// no defaults: undefined until the settings set every field, with a warning when they set it invalidly.
 // pi.getSettings() merges project settings over global ones, field by field, and only once the project is trusted.
-export function defineSettings<T extends TObject>(key: string, schema: T) {
+export function defineOptionalSettings<T extends TObject>(key: string, schema: T) {
 	if (env.PI_SETTINGS_RECORD !== undefined) definedSettings().set(key, schema);
 	// warn once per problem rather than on every read
 	const unreported = firstSeen();
 
-	return (pi: ExtensionAPI, ctx: ExtensionContext): Static<T> => {
+	return (pi: ExtensionAPI, ctx: ExtensionContext): Static<T> | undefined => {
 		// pi's Settings type lists only pi's own keys; getSettings() returns a copy, so Value.Default may fill it in place
 		const raw: unknown = Reflect.get(pi.getSettings(), key);
 		const section = Value.Default(schema, raw ?? {});
 		if (Value.Check(schema, section)) return section;
+		if (raw === undefined) return undefined;
 
 		const problems = describeErrors(key, schema, section);
 		if (unreported(problems)) ctx.ui.notify(`ignoring invalid settings: ${problems}`, 'warning');
-		return Value.Create(schema);
+		return undefined;
 	};
+}
+
+// The same reader for a section with a default for every field, which invalid settings fall back to.
+export function defineSettings<T extends TObject>(key: string, schema: T) {
+	const read = defineOptionalSettings(key, schema);
+	return (pi: ExtensionAPI, ctx: ExtensionContext): Static<T> => read(pi, ctx) ?? Value.Create(schema);
 }

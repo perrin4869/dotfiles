@@ -118,18 +118,34 @@ test('warns when plan and execute are the same model', async () => {
 	);
 });
 
-test('warns about an unset model when selected, and fails the request routed to it', async () => {
+test('warns until both models are set, and fails the requests', async () => {
+	const notify = mock.fn<NotifyListener>();
+	await using h = await start({ projectSettings: {}, ui: { notify } });
+	await selectRouter(h);
+	assert.deepEqual(
+		notify.mock.calls.map((call) => call.arguments),
+		[['plan-router: set planRouter.plan and planRouter.execute in settings', 'warning']],
+	);
+	await h.session.prompt('go');
+	const last = h.session.messages.findLast((m) => m.role === 'assistant');
+	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
+	assert.match(
+		last?.role === 'assistant' ? (last.errorMessage ?? '') : '',
+		/set planRouter\.plan and planRouter\.execute/,
+	);
+});
+
+test('treats a section with one model as invalid', async () => {
 	const notify = mock.fn<NotifyListener>();
 	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan' } }, ui: { notify } });
 	await selectRouter(h);
 	assert.deepEqual(
 		notify.mock.calls.map((call) => call.arguments),
-		[['plan-router: planRouter.execute is not set', 'warning']],
+		[
+			['ignoring invalid settings: planRouter must have required properties execute', 'warning'],
+			['plan-router: set planRouter.plan and planRouter.execute in settings', 'warning'],
+		],
 	);
-	await h.session.prompt('go');
-	const last = h.session.messages.findLast((m) => m.role === 'assistant');
-	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
-	assert.match(last?.role === 'assistant' ? (last.errorMessage ?? '') : '', /planRouter\.execute is not set/);
 });
 
 test('fails the request when the model to answer on is unknown', async () => {

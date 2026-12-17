@@ -6,18 +6,8 @@
 		"planRouter": {
 			"type": "object",
 			"properties": {
-				"plan": {
-					"type": "string",
-					"pattern": "^[^/]+/.+$",
-					"default": "claude-bridge/claude-opus-5-5",
-					"description": "a model as provider/id"
-				},
-				"execute": {
-					"type": "string",
-					"pattern": "^[^/]+/.+$",
-					"default": "claude-bridge/claude-sonnet-5-5",
-					"description": "a model as provider/id"
-				}
+				"plan": { "type": "string", "pattern": "^[^/]+/.+$", "description": "a model as provider/id" },
+				"execute": { "type": "string", "pattern": "^[^/]+/.+$", "description": "a model as provider/id" }
 			}
 		}
 	}

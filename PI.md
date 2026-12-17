@@ -60,7 +60,7 @@ It is a model, `plan-router/auto`. Select it with `/model`, or make it a project
 }
 ```
 
-* `plan` and `execute` are optional, as `provider/model`. The defaults are shown above.
+* `plan` and `execute` are models as `provider/model`. Neither has a default; selecting the router warns about one that is not set, and a request routed to it fails.
 * Each field can also be set globally. A project value overrides only that field.
 * Selecting it warns about a `plan` or `execute` model pi doesn't know. A request routed to an unknown model fails.
 * The footer shows the model each response came from, for example `auto → claude-sonnet-5-5`.

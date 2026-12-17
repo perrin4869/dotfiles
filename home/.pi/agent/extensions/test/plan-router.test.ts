@@ -76,7 +76,7 @@ test('project settings override global ones per field', async () => {
 
 test('ignores the settings of an untrusted project', async () => {
 	await using h = await start({
-		globalSettings: { planRouter: { execute: 'faux/start' } },
+		globalSettings: { planRouter: { plan: 'faux/plan', execute: 'faux/start' } },
 		projectSettings: SETTINGS,
 		projectTrusted: false,
 	});
@@ -118,6 +118,20 @@ test('warns when plan and execute are the same model', async () => {
 	);
 });
 
+test('warns about an unset model when selected, and fails the request routed to it', async () => {
+	const notify = mock.fn<NotifyListener>();
+	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan' } }, ui: { notify } });
+	await selectRouter(h);
+	assert.deepEqual(
+		notify.mock.calls.map((call) => call.arguments),
+		[['plan-router: planRouter.execute is not set', 'warning']],
+	);
+	await h.session.prompt('go');
+	const last = h.session.messages.findLast((m) => m.role === 'assistant');
+	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
+	assert.match(last?.role === 'assistant' ? (last.errorMessage ?? '') : '', /planRouter\.execute is not set/);
+});
+
 test('fails the request when the model to answer on is unknown', async () => {
 	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan', execute: 'faux/missing' } } });
 	await selectRouter(h);
@@ -127,7 +141,7 @@ test('fails the request when the model to answer on is unknown', async () => {
 	assert.match(last?.role === 'assistant' ? (last.errorMessage ?? '') : '', /faux\/missing is not a known model/);
 });
 
-test('warns once about invalid settings and falls back to the defaults', async () => {
+test('warns once about invalid settings', async () => {
 	const notify = mock.fn<NotifyListener>();
 	await using h = await start({ projectSettings: { planRouter: { plan: 'no-provider' } }, ui: { notify } });
 	await selectRouter(h);

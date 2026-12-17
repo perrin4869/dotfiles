@@ -9,12 +9,14 @@ import { defineSettings } from '#lib/settings';
 const readSettings = defineSettings(
 	'planRouter',
 	Type.Object({
-		plan: ModelRef('claude-bridge/claude-opus-5-5'),
-		execute: ModelRef('claude-bridge/claude-sonnet-5-5'),
+		// no defaults: which models suit each phase depends on the user's plans and providers
+		plan: Type.Optional(ModelRef),
+		execute: Type.Optional(ModelRef),
 	}),
 );
 
 const MODEL = { provider: 'plan-router', id: 'auto' };
+const PHASES = ['plan', 'execute'] as const;
 
 // pi-plan-mode appends its whole state as one of these custom entries whenever it changes. Neither is exported, so
 // both mirror its source; only `enabled` matters here:
@@ -30,10 +32,12 @@ const isSelected = (ctx: ExtensionContext) => ctx.model?.provider === MODEL.prov
 export default function (pi: ExtensionAPI) {
 	// reports a bad plan model when it is selected rather than whenever planning begins
 	function checkModels(ctx: ExtensionContext) {
-		const { plan, execute } = readSettings(pi, ctx);
-		const refs = new Set([plan, execute]);
-		if (refs.size === 1)
-			ctx.ui.notify(`plan-router: plan and execute are both ${plan}; select it directly instead`, 'warning');
+		const settings = readSettings(pi, ctx);
+		for (const phase of PHASES)
+			if (settings[phase] === undefined) ctx.ui.notify(`plan-router: planRouter.${phase} is not set`, 'warning');
+		const refs = new Set(PHASES.flatMap((phase) => settings[phase] ?? []));
+		if (refs.size === 1 && settings.plan === settings.execute)
+			ctx.ui.notify(`plan-router: plan and execute are both ${settings.plan}; select it directly instead`, 'warning');
 		for (const ref of refs)
 			if (!findModel(ctx, ref)) ctx.ui.notify(`plan-router: ${ref} is not a known model`, 'warning');
 	}
@@ -44,8 +48,9 @@ export default function (pi: ExtensionAPI) {
 		// passed through; pi clamps it to what the routed model supports
 		thinkingLevels: ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
 		route(request, ctx) {
-			const settings = readSettings(pi, ctx);
-			const ref = isPlanning(ctx) ? settings.plan : settings.execute;
+			const phase = isPlanning(ctx) ? 'plan' : 'execute';
+			const ref = readSettings(pi, ctx)[phase];
+			if (ref === undefined) throw new Error(`plan-router: planRouter.${phase} is not set`);
 			const model = findModel(ctx, ref);
 			if (!model) throw new Error(`plan-router: ${ref} is not a known model`);
 			return { model, thinkingLevel: request.thinkingLevel };

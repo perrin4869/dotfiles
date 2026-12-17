@@ -3,7 +3,7 @@
 	"allOf": [{ "$ref": "https://pi.dev/schemas/settings.schema.json" }],
 	"properties": {
 		"advisor": { "type": "object", "properties": { "enabled": { "type": "boolean", "default": false } } },
-		"opusplan": {
+		"planRouter": {
 			"type": "object",
 			"properties": {
 				"plan": {

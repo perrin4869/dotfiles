@@ -11,27 +11,27 @@ import {
 	startSession,
 } from './harness.ts';
 
-// opusplan reads pi-plan-mode's state from its session entries, so these run against the real package
+// plan-router reads pi-plan-mode's state from its session entries, so these run against the real package
 const planMode = await packageExtension('@narumitw/pi-plan-mode');
 const models = [{ id: 'start' }, { id: 'plan' }, { id: 'execute' }];
-const SETTINGS = { opusplan: { plan: 'faux/plan', execute: 'faux/execute' } };
+const SETTINGS = { planRouter: { plan: 'faux/plan', execute: 'faux/execute' } };
 
 const start = (options: Partial<HarnessOptions & BindOptions> = {}) =>
 	startSession({
-		extensions: [planMode, extension('opusplan')],
+		extensions: [planMode, extension('plan-router')],
 		models,
 		model: 'start',
 		projectSettings: SETTINGS,
 		...options,
 	});
 
-async function selectOpusplan(h: Harness) {
-	const model = h.session.modelRuntime.getModel('opusplan', 'opusplan');
+async function selectRouter(h: Harness) {
+	const model = h.session.modelRuntime.getModel('plan-router', 'auto');
 	assert.ok(model);
 	await h.session.setModel(model);
 }
 
-// the model that answered a turn, which differs from the selection while opusplan routes
+// the model that answered a turn, which differs from the selection while the router routes
 async function turn(h: Harness) {
 	h.respond(fauxAssistantMessage('ok'));
 	await h.session.prompt('go');
@@ -46,14 +46,14 @@ test('does nothing unless selected', async () => {
 
 test('answers on the execute model outside plan mode', async () => {
 	await using h = await start();
-	await selectOpusplan(h);
+	await selectRouter(h);
 	assert.equal(await turn(h), 'execute');
-	assert.equal(h.session.model?.id, 'opusplan');
+	assert.equal(h.session.model?.id, 'auto');
 });
 
 test('answers on the plan model while planning', async () => {
 	await using h = await start();
-	await selectOpusplan(h);
+	await selectRouter(h);
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'plan');
 	await h.session.prompt('/plan exit');
@@ -62,9 +62,9 @@ test('answers on the plan model while planning', async () => {
 
 test('selecting the model it answers on turns it off', async () => {
 	await using h = await start();
-	await selectOpusplan(h);
+	await selectRouter(h);
 	assert.equal(await turn(h), 'execute');
-	// a faux model, since the session is on opusplan's provider
+	// a faux model, since the session is on the router's provider
 	const model = h.session.modelRuntime.getModel('faux', 'execute');
 	assert.ok(model);
 	await h.session.setModel(model);
@@ -73,8 +73,8 @@ test('selecting the model it answers on turns it off', async () => {
 });
 
 test('project settings override global ones per field', async () => {
-	await using h = await start({ globalSettings: SETTINGS, projectSettings: { opusplan: { execute: 'faux/start' } } });
-	await selectOpusplan(h);
+	await using h = await start({ globalSettings: SETTINGS, projectSettings: { planRouter: { execute: 'faux/start' } } });
+	await selectRouter(h);
 	assert.equal(await turn(h), 'start');
 	await h.session.prompt('/plan start');
 	assert.equal(await turn(h), 'plan');
@@ -82,17 +82,17 @@ test('project settings override global ones per field', async () => {
 
 test('ignores the settings of an untrusted project', async () => {
 	await using h = await start({
-		globalSettings: { opusplan: { execute: 'faux/start' } },
+		globalSettings: { planRouter: { execute: 'faux/start' } },
 		projectSettings: SETTINGS,
 		projectTrusted: false,
 	});
-	await selectOpusplan(h);
+	await selectRouter(h);
 	assert.equal(await turn(h), 'start');
 });
 
 test('stays selected through /reload', async () => {
 	await using h = await start();
-	await selectOpusplan(h);
+	await selectRouter(h);
 	await h.session.reload();
 	assert.equal(await turn(h), 'execute');
 });
@@ -100,20 +100,20 @@ test('stays selected through /reload', async () => {
 test('warns about an unknown model when selected', async () => {
 	const notify = mock.fn<NotifyListener>();
 	await using h = await start({
-		projectSettings: { opusplan: { plan: 'faux/missing', execute: 'faux/execute' } },
+		projectSettings: { planRouter: { plan: 'faux/missing', execute: 'faux/execute' } },
 		ui: { notify },
 	});
 	assert.equal(notify.mock.callCount(), 0);
-	await selectOpusplan(h);
+	await selectRouter(h);
 	assert.deepEqual(
 		notify.mock.calls.map((call) => call.arguments),
-		[['opusplan: faux/missing is not a known model', 'warning']],
+		[['plan-router: faux/missing is not a known model', 'warning']],
 	);
 });
 
 test('fails the request when the model to answer on is unknown', async () => {
-	await using h = await start({ projectSettings: { opusplan: { plan: 'faux/plan', execute: 'faux/missing' } } });
-	await selectOpusplan(h);
+	await using h = await start({ projectSettings: { planRouter: { plan: 'faux/plan', execute: 'faux/missing' } } });
+	await selectRouter(h);
 	await h.session.prompt('go');
 	const last = h.session.messages.findLast((m) => m.role === 'assistant');
 	assert.equal(last?.role === 'assistant' && last.stopReason, 'error');
@@ -122,8 +122,8 @@ test('fails the request when the model to answer on is unknown', async () => {
 
 test('warns once about invalid settings and falls back to the defaults', async () => {
 	const notify = mock.fn<NotifyListener>();
-	await using h = await start({ projectSettings: { opusplan: { plan: 'no-provider' } }, ui: { notify } });
-	await selectOpusplan(h);
-	await selectOpusplan(h);
+	await using h = await start({ projectSettings: { planRouter: { plan: 'no-provider' } }, ui: { notify } });
+	await selectRouter(h);
+	await selectRouter(h);
 	assert.equal(notify.mock.calls.filter((call) => call.arguments[0].startsWith('ignoring invalid settings')).length, 1);
 });

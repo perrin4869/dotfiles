@@ -145,6 +145,7 @@ test('warns once about invalid settings', async () => {
 	const notify = mock.fn<NotifyListener>();
 	await using h = await start({ projectSettings: { planRouter: { plan: 'no-provider' } }, ui: { notify } });
 	await selectRouter(h);
-	await selectRouter(h);
+	// routing the request reads the settings again
+	await h.session.prompt('go');
 	assert.equal(notify.mock.calls.filter((call) => call.arguments[0].startsWith('ignoring invalid settings')).length, 1);
 });

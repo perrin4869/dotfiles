@@ -67,7 +67,8 @@ test('keeps the advisor and the gate out of the prompt by default', async () => 
 const switchOnStart: ExtensionFactory = (pi) => {
 	pi.on('before_agent_start', async (_event, ctx) => {
 		const target = ctx.modelRegistry.find('faux', 'target');
-		if (target && ctx.model?.id !== 'target') await pi.setModel(target);
+		if (!target) throw new Error('no faux model target');
+		await pi.setModel(target);
 	});
 };
 

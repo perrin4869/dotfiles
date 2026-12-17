@@ -1,6 +1,7 @@
 import type { AssistantMessage } from '@earendil-works/pi-ai';
 import type { SessionEntry } from '@earendil-works/pi-coding-agent';
 import { missedCache } from '#lib/cache';
+import { modelRef } from '#lib/models';
 import { isAssistant } from '#lib/session';
 import { scoped } from '#lib/session-scope';
 
@@ -55,9 +56,11 @@ export default scoped((pi, scope) => {
 		const pinged = unblockTools !== undefined;
 		unblockTools?.();
 		unblockTools = undefined;
-		if (aborted || !PROVIDERS.has(ctx.model?.provider ?? '')) return;
+		if (aborted) return;
 		const [last, previous] = lastTwoResponses(ctx.sessionManager.getBranch());
-		if (!last) return;
+		// the model that answered, which a virtual model such as plan-router picks per request
+		if (!last || !PROVIDERS.has(last.provider)) return;
+		const selected = ctx.model && modelRef(ctx.model);
 		if (!pinged) idleSince = last.timestamp;
 		else if (previous && missedCache(previous, last)) {
 			ctx.ui.notify('claude-keepalive: a ping missed the prompt cache, so pings stop until your next turn', 'warning');
@@ -71,9 +74,9 @@ export default scoped((pi, scope) => {
 		timer = setInterval(() => {
 			if (Date.now() < at) return;
 			stop();
-			// the cache belongs to the model that wrote it; switching away and back keeps it
-			const model = ctx.model && `${ctx.model.provider}/${ctx.model.id}`;
-			if (ctx.isIdle() && model === `${last.provider}/${last.model}` && Date.now() <= at + LATE_MS)
+			// the ping goes where the selection sends it, so it reaches this cache only under the same selection; switching
+			// away and back keeps it
+			if (ctx.isIdle() && ctx.model && modelRef(ctx.model) === selected && Date.now() <= at + LATE_MS)
 				pi.sendMessage({ customType: TYPE, content: PROMPT, display: false }, { triggerTurn: true });
 		}, TICK_MS);
 		timer.unref();

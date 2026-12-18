@@ -129,13 +129,13 @@ carapace_arch = $(shell case $$(uname -m) in \
 	*$(CP) echo unknown ;; \
 	esac)
 carapace_archive = carapace-bin_$(carapace_version)_linux_$(carapace_arch).tar.gz
-$(DEPS)/$(carapace_archive):
+$(VENDOR)/$(carapace_archive):
 	$(call require,wget)
-	wget https://github.com/carapace-sh/carapace-bin/releases/download/v$(carapace_version)/$(carapace_archive) -P $(DEPS)
-carapace_target = $(DEPS)/carapace/carapace
-$(carapace_target): $(DEPS)/$(carapace_archive)
-	mkdir -p $(DEPS)/carapace
-	tar xvzf $< -C $(DEPS)/carapace
+	wget https://github.com/carapace-sh/carapace-bin/releases/download/v$(carapace_version)/$(carapace_archive) -P $(VENDOR)
+carapace_target = $(VENDOR)/carapace/carapace
+$(carapace_target): $(VENDOR)/$(carapace_archive)
+	mkdir -p $(VENDOR)/carapace
+	tar xvzf $< -C $(VENDOR)/carapace
 	@touch $@
 carapace: $(carapace_target)
 
@@ -149,11 +149,11 @@ emmylua_check_platform = $(shell case $$(uname -m) in \
 	esac)
 # upstream asset name has no version, so add one to fetch it again on bumps
 emmylua_check_archive = emmylua_check-$(emmylua_check_version)-$(emmylua_check_platform).tar.gz
-$(DEPS)/$(emmylua_check_archive):
+$(VENDOR)/$(emmylua_check_archive):
 	$(call require,wget)
 	wget https://github.com/EmmyLuaLs/emmylua-analyzer-rust/releases/download/$(emmylua_check_version)/emmylua_check-$(emmylua_check_platform).tar.gz -O $@
-emmylua_check_target = $(DEPS)/emmylua_check/emmylua_check
-$(emmylua_check_target): $(DEPS)/$(emmylua_check_archive)
+emmylua_check_target = $(VENDOR)/emmylua_check/emmylua_check
+$(emmylua_check_target): $(VENDOR)/$(emmylua_check_archive)
 	mkdir -p $(@D)
 	tar xzf $< -C $(@D)
 	@touch $@
@@ -178,13 +178,13 @@ pi_arch = $(shell case $$(uname -m) in \
 	esac)
 # upstream asset name has no version, so add one to rebuild on bumps
 pi_archive = pi-$(pi_version)-linux-$(pi_arch).tar.gz
-$(DEPS)/$(pi_archive):
+$(VENDOR)/$(pi_archive):
 	$(call require,wget)
 	wget https://github.com/earendil-works/pi/releases/download/v$(pi_version)/pi-linux-$(pi_arch).tar.gz -O $@
-pi_target = $(DEPS)/pi/pi
-$(pi_target): $(DEPS)/$(pi_archive)
-	rm -rf $(DEPS)/pi
-	tar xvzf $< -C $(DEPS)
+pi_target = $(VENDOR)/pi/pi
+$(pi_target): $(VENDOR)/$(pi_archive)
+	rm -rf $(VENDOR)/pi
+	tar xvzf $< -C $(VENDOR)
 	@touch $@
 pi: $(pi_target)
 
@@ -197,13 +197,13 @@ rtk_arch = $(shell case $$(uname -m) in \
 	esac)
 # upstream asset name has no version, so add one to rebuild on bumps
 rtk_archive = rtk-$(rtk_version)-$(rtk_arch)-unknown-linux-musl.tar.gz
-$(DEPS)/$(rtk_archive):
+$(VENDOR)/$(rtk_archive):
 	$(call require,wget)
 	wget https://github.com/rtk-ai/rtk/releases/download/v$(rtk_version)/rtk-$(rtk_arch)-unknown-linux-musl.tar.gz -O $@
-rtk_target = $(DEPS)/rtk/rtk
-$(rtk_target): $(DEPS)/$(rtk_archive)
-	mkdir -p $(DEPS)/rtk
-	tar xvzf $< -C $(DEPS)/rtk
+rtk_target = $(VENDOR)/rtk/rtk
+$(rtk_target): $(VENDOR)/$(rtk_archive)
+	mkdir -p $(VENDOR)/rtk
+	tar xvzf $< -C $(VENDOR)/rtk
 	@touch $@
 rtk: $(rtk_target)
 

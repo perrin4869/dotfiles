@@ -1,1 +1,1 @@
-../../../../../../../deps/fzf/shell/completion.zsh
+../../../../../../../vendor/fzf/shell/completion.zsh

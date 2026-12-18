@@ -86,21 +86,21 @@ home/.config/i3status/config
 
 home/.local/share/tmux/resurrect/
 
-deps/carapace
-deps/carapace-bin_*_linux_amd64.tar.gz
-deps/carapace-bin_*_linux_arm64.tar.gz
-deps/carapace-bin_*_linux_386.tar.gz
-deps/emmylua_check
-deps/emmylua_check-*.tar.gz
+vendor/carapace
+vendor/carapace-bin_*_linux_amd64.tar.gz
+vendor/carapace-bin_*_linux_arm64.tar.gz
+vendor/carapace-bin_*_linux_386.tar.gz
+vendor/emmylua_check
+vendor/emmylua_check-*.tar.gz
 
-deps/pi
-deps/pi-*-linux-*.tar.gz
+vendor/pi
+vendor/pi-*-linux-*.tar.gz
 
-deps/rtk
-deps/rtk-*-unknown-linux-*.tar.gz
+vendor/rtk
+vendor/rtk-*-unknown-linux-*.tar.gz
 
-deps/coursier
-deps/metals
+vendor/coursier
+vendor/metals
 home/.local/bin/metals
 
 # this is useful if there are local files that are temporarily conflicting, ignore them

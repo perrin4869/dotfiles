@@ -1,6 +1,6 @@
 #!/bin/sh
 # gammastep hook: dim the backlight along with the day/night cycle, via acpilight's
-# xbacklight (see deps/acpilight, README). Portable across machines: acpilight
+# xbacklight (see vendor/acpilight, README). Portable across machines: acpilight
 # enumerates both native ACPI panels (/sys/class/backlight/<panel>) and, once the
 # ddcci-driver-linux kernel module is loaded, DDC/CI-controlled external monitors
 # (/sys/class/backlight/ddcci*) under the same interface.

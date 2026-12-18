@@ -1,1 +1,1 @@
-../../../../../../../deps/fzf/shell/key-bindings.zsh
+../../../../../../../vendor/fzf/shell/key-bindings.zsh

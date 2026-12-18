@@ -110,8 +110,8 @@
 	path = home/.config/vim/pack/default/start/vim-gutentags
 	url = https://github.com/ludovicchabant/vim-gutentags
 	ignore = untracked
-[submodule "deps/fzf"]
-	path = deps/fzf
+[submodule "vendor/fzf"]
+	path = vendor/fzf
 	url = https://github.com/junegunn/fzf
 	ignore = untracked
 [submodule "home/.config/vim/pack/default/start/vim-textobj-function-javascript"]
@@ -146,20 +146,20 @@
 	path = home/.config/vim/pack/default/start/vim-sxhkdrc
 	url = https://github.com/baskerville/vim-sxhkdrc
 	ignore = untracked
-[submodule "deps/xwinwrap"]
-	path = deps/xwinwrap
+[submodule "vendor/xwinwrap"]
+	path = vendor/xwinwrap
 	url = https://github.com/ujjwal96/xwinwrap
 	ignore = untracked
-[submodule "deps/urxvt-resize-font"]
-	path = deps/urxvt-resize-font
+[submodule "vendor/urxvt-resize-font"]
+	path = vendor/urxvt-resize-font
 	url = https://github.com/simmel/urxvt-resize-font
 	ignore = untracked
-[submodule "deps/urxvt-perls"]
-	path = deps/urxvt-perls
+[submodule "vendor/urxvt-perls"]
+	path = vendor/urxvt-perls
 	url = https://github.com/muennich/urxvt-perls
 	ignore = untracked
-[submodule "deps/gitflow"]
-	path = deps/gitflow
+[submodule "vendor/gitflow"]
+	path = vendor/gitflow
 	url = https://github.com/petervanderdoes/gitflow-avh
 [submodule "home/.config/vim/pack/default/start/vim-strip-trailing-whitespace"]
 	path = home/.config/vim/pack/default/start/vim-strip-trailing-whitespace
@@ -184,11 +184,11 @@
 [submodule "home/.config/vim/pack/default/start/suda.vim"]
 	path = home/.config/vim/pack/default/start/suda.vim
 	url = https://github.com/lambdalisue/suda.vim
-[submodule "deps/pulsemixer"]
-	path = deps/pulsemixer
+[submodule "vendor/pulsemixer"]
+	path = vendor/pulsemixer
 	url = https://github.com/GeorgeFilipkin/pulsemixer
-[submodule "deps/ccls"]
-	path = deps/ccls
+[submodule "vendor/ccls"]
+	path = vendor/ccls
 	url = https://github.com/MaskRay/ccls.git
 [submodule "home/.local/share/oh-my-zsh/custom/plugins/sandboxd"]
 	path = home/.local/share/oh-my-zsh/custom/plugins/sandboxd
@@ -222,14 +222,14 @@
 [submodule "home/.config/vim/pack/default/start/vim-fat-finger"]
 	path = home/.config/vim/pack/default/start/vim-fat-finger
 	url = https://github.com/chip/vim-fat-finger
-[submodule "deps/mpv-mpris"]
-	path = deps/mpv-mpris
+[submodule "vendor/mpv-mpris"]
+	path = vendor/mpv-mpris
 	url = https://github.com/hoyon/mpv-mpris
 [submodule "home/.config/alacritty/colors"]
 	path = home/.config/alacritty/colors
 	url = https://github.com/eendroroy/alacritty-theme
-[submodule "deps/gruvbox-material-gtk"]
-	path = deps/gruvbox-material-gtk
+[submodule "vendor/gruvbox-material-gtk"]
+	path = vendor/gruvbox-material-gtk
 	url = https://github.com/sainnhe/gruvbox-material-gtk
 [submodule "home/.config/vim/pack/default/start/vim-sleuth"]
 	path = home/.config/vim/pack/default/start/vim-sleuth
@@ -255,8 +255,8 @@
 [submodule "home/.local/share/nvim/site/pack/default/start/lspkind-nvim"]
 	path = home/.local/share/nvim/site/pack/default/start/lspkind-nvim
 	url = https://github.com/onsails/lspkind-nvim.git
-[submodule "deps/fzy"]
-	path = deps/fzy
+[submodule "vendor/fzy"]
+	path = vendor/fzy
 	url = https://github.com/jhawthorn/fzy.git
 [submodule "home/.local/share/oh-my-zsh/custom/plugins/zsh-fzy"]
 	path = home/.local/share/oh-my-zsh/custom/plugins/zsh-fzy
@@ -285,8 +285,8 @@
 [submodule "home/.config/vim/pack/default/start/vim-bufkill"]
 	path = home/.config/vim/pack/default/start/vim-bufkill
 	url = https://github.com/qpkorr/vim-bufkill.git
-[submodule "deps/eslint_d"]
-	path = deps/eslint_d
+[submodule "vendor/eslint_d"]
+	path = vendor/eslint_d
 	url = https://github.com/mantoni/eslint_d.js.git
 [submodule "home/.config/rofi/modi/rofi-pass-modi"]
 	path = home/.config/rofi/modi/rofi-pass-modi
@@ -391,26 +391,26 @@
 [submodule "home/.local/share/tmux/tmux-resurrect"]
 	path = home/.local/share/tmux/tmux-resurrect
 	url = https://github.com/tmux-plugins/tmux-resurrect.git
-[submodule "deps/catppuccin/zen-browser"]
-	path = deps/catppuccin/zen-browser
+[submodule "vendor/catppuccin/zen-browser"]
+	path = vendor/catppuccin/zen-browser
 	url = https://github.com/catppuccin/zen-browser.git
-[submodule "deps/catppuccin/rofi"]
-	path = deps/catppuccin/rofi
+[submodule "vendor/catppuccin/rofi"]
+	path = vendor/catppuccin/rofi
 	url = https://github.com/catppuccin/rofi.git
-[submodule "deps/atuin"]
-	path = deps/atuin
+[submodule "vendor/atuin"]
+	path = vendor/atuin
 	url = https://github.com/atuinsh/atuin.git
-[submodule "deps/catppuccin/atuin"]
-	path = deps/catppuccin/atuin
+[submodule "vendor/catppuccin/atuin"]
+	path = vendor/catppuccin/atuin
 	url = https://github.com/catppuccin/atuin
 [submodule "home/.local/share/qmk/qmk_userspace"]
 	path = home/.local/share/qmk/qmk_userspace
 	url = https://github.com/perrin4869/qmk_userspace.git
-[submodule "deps/qmk_cli"]
-	path = deps/qmk_cli
+[submodule "vendor/qmk_cli"]
+	path = vendor/qmk_cli
 	url = https://github.com/qmk/qmk_cli.git
-[submodule "deps/zmk-cli"]
-	path = deps/zmk-cli
+[submodule "vendor/zmk-cli"]
+	path = vendor/zmk-cli
 	url = https://github.com/zmkfirmware/zmk-cli.git
 [submodule "home/.local/share/nvim/site/pack/default/start/nvim-treesitter-locals"]
 	path = home/.local/share/nvim/site/pack/default/start/nvim-treesitter-locals
@@ -628,8 +628,8 @@
 [submodule "home/.local/share/nvim/site/pack/default/opt/snacks.nvim"]
 	path = home/.local/share/nvim/site/pack/default/opt/snacks.nvim
 	url = https://github.com/folke/snacks.nvim.git
-[submodule "deps/acpilight"]
-	path = deps/acpilight
+[submodule "vendor/acpilight"]
+	path = vendor/acpilight
 	url = https://gitlab.com/wavexx/acpilight
 	ignore = untracked
 [submodule "home/.local/share/nvim/site/pack/default/opt/mega.logging"]
@@ -638,11 +638,11 @@
 [submodule "home/.local/share/nvim/site/pack/default/opt/mega.cmdparse"]
 	path = home/.local/share/nvim/site/pack/default/opt/mega.cmdparse
 	url = https://github.com/ColinKennedy/mega.cmdparse
-[submodule "deps/yubikey-touch-detector"]
-	path = deps/yubikey-touch-detector
+[submodule "vendor/yubikey-touch-detector"]
+	path = vendor/yubikey-touch-detector
 	url = https://github.com/maximbaz/yubikey-touch-detector.git
-[submodule "deps/pi-acp"]
-	path = deps/pi-acp
+[submodule "vendor/pi-acp"]
+	path = vendor/pi-acp
 	url = https://github.com/svkozak/pi-acp
 [submodule "home/.local/share/nvim/site/pack/default/start/telescope-ui-select.nvim"]
 	path = home/.local/share/nvim/site/pack/default/start/telescope-ui-select.nvim
@@ -667,12 +667,12 @@
 [submodule "home/.local/share/nvim/site/pack/default/opt/codecompanion.nvim"]
 	path = home/.local/share/nvim/site/pack/default/opt/codecompanion.nvim
 	url = https://github.com/olimorris/codecompanion.nvim
-[submodule "deps/pre-commit"]
-	path = deps/pre-commit
+[submodule "vendor/pre-commit"]
+	path = vendor/pre-commit
 	url = https://github.com/pre-commit/pre-commit.git
 [submodule "home/.local/share/tmux/tmux-tpad"]
 	path = home/.local/share/tmux/tmux-tpad
 	url = https://github.com/subbeh/tmux-tpad.git
-[submodule "deps/sesh"]
-	path = deps/sesh
+[submodule "vendor/sesh"]
+	path = vendor/sesh
 	url = https://github.com/joshmedeski/sesh.git

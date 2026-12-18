@@ -107,7 +107,7 @@ What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by ever
 
 ## Tool output
 
-`pi-rtk-optimizer` rewrites the `bash` tool's commands into their `rtk` equivalents (`rtk git status`, `rtk ls`, `rtk git log`), with `rtk` itself from `make rtk`, which downloads it into `deps/rtk` for `~/.local/bin/rtk` to link to. On this checkout the rewrite takes `git status` from 883 to 393 characters, `git log -20` from 10,398 to 4,869, `ls -la` from 725 to 239, and `find` from 1,315 to 520.
+`pi-rtk-optimizer` rewrites the `bash` tool's commands into their `rtk` equivalents (`rtk git status`, `rtk ls`, `rtk git log`), with `rtk` itself from `make rtk`, which downloads it into `vendor/rtk` for `~/.local/bin/rtk` to link to. On this checkout the rewrite takes `git status` from 883 to 393 characters, `git log -20` from 10,398 to 4,869, `ls -la` from 725 to 239, and `find` from 1,315 to 520.
 
 The package's own output compaction is off, in `home/.pi/agent/extensions/pi-rtk-optimizer/config.json`. Left on, it reads the long `git status` format as one conflict with no file names, reduces a failing `npm test` to its counts without the test name or the actual and expected values, and cuts output at 12,000 characters mid-hunk.
 

@@ -16,30 +16,30 @@ ifeq ($(shell command -v pipx >/dev/null 2>&1 && echo yes || echo no),yes)
 	PIPX_LOCAL_VENVS = $(shell pipx environment --value PIPX_LOCAL_VENVS)
 endif
 
-DEPS = deps
+VENDOR = vendor
 DCONF = dconf
 CRON = cron
 UTILS = utils
 EXTERNAL_VERSIONS = .external_versions
 FONTS = home/.local/share/fonts
 
-MPV_MPRIS_ROOT = $(DEPS)/mpv-mpris
-XWINWRAP_ROOT = $(DEPS)/xwinwrap
-ACPILIGHT_ROOT = $(DEPS)/acpilight
-CCLS_ROOT = $(DEPS)/ccls
-ATUIN_ROOT = $(DEPS)/atuin
-SESH_ROOT = $(DEPS)/sesh
-YUBIKEY_TOUCH_DETECTOR_ROOT = $(DEPS)/yubikey-touch-detector
-QMK_CLI_ROOT = $(DEPS)/qmk_cli
-ZMK_CLI_ROOT = $(DEPS)/zmk-cli
-PRE_COMMIT_ROOT = $(DEPS)/pre-commit
-ESLINT_D_ROOT = $(DEPS)/eslint_d
-PI_ACP_ROOT = $(DEPS)/pi-acp
-FZF_ROOT = $(DEPS)/fzf
-FZY_ROOT = $(DEPS)/fzy
+MPV_MPRIS_ROOT = $(VENDOR)/mpv-mpris
+XWINWRAP_ROOT = $(VENDOR)/xwinwrap
+ACPILIGHT_ROOT = $(VENDOR)/acpilight
+CCLS_ROOT = $(VENDOR)/ccls
+ATUIN_ROOT = $(VENDOR)/atuin
+SESH_ROOT = $(VENDOR)/sesh
+YUBIKEY_TOUCH_DETECTOR_ROOT = $(VENDOR)/yubikey-touch-detector
+QMK_CLI_ROOT = $(VENDOR)/qmk_cli
+ZMK_CLI_ROOT = $(VENDOR)/zmk-cli
+PRE_COMMIT_ROOT = $(VENDOR)/pre-commit
+ESLINT_D_ROOT = $(VENDOR)/eslint_d
+PI_ACP_ROOT = $(VENDOR)/pi-acp
+FZF_ROOT = $(VENDOR)/fzf
+FZY_ROOT = $(VENDOR)/fzy
 NERD_FONTS = $(FONTS)/NerdFontsSymbolsOnly
-COURSIER_ROOT = $(DEPS)/coursier
-METALS_ROOT = $(DEPS)/metals
+COURSIER_ROOT = $(VENDOR)/coursier
+METALS_ROOT = $(VENDOR)/metals
 
 NVIM_DATA_DIRECTORY = home/.local/share/nvim
 TREESITTER_ROOT = $(NVIM_DATA_DIRECTORY)/site/pack/default/start/nvim-treesitter
@@ -54,7 +54,7 @@ TELESCOPE_FZF_NATIVE_ROOT = $(NVIM_DATA_DIRECTORY)/site/pack/default/start/teles
 NVIM_DIFFTASTIC_ROOT = $(NVIM_DATA_DIRECTORY)/site/pack/default/opt/difftastic.nvim
 VIM_JSDOC_ROOT = home/.config/vim/pack/default/start/vim-jsdoc
 
-GITFLOW_ROOT = $(DEPS)/gitflow
+GITFLOW_ROOT = $(VENDOR)/gitflow
 CRONTAB_SRC := $(CRON)/crontab
 LOGROTATE_DIR := home/.config/logrotate
 CLAUDE_DIR := home/.claude
@@ -64,7 +64,7 @@ NPMRC_LOCAL := $(NPMRC).local
 
 ZEN_DIR := $(HOME)/.zen
 ZEN_PROFILES_INI := $(ZEN_DIR)/profiles.ini
-ZEN_CATPPUCCIN := $(DEPS)/catppuccin/zen-browser/themes/Macchiato/Flamingo
+ZEN_CATPPUCCIN := $(VENDOR)/catppuccin/zen-browser/themes/Macchiato/Flamingo
 ZEN_CATPPUCCIN_FILES := \
   userChrome.css \
   userContent.css \

@@ -34,9 +34,8 @@ SHELLCHECK_FILES = $(shell git grep -lE '^#!/(bin/(sh|bash)|usr/bin/env (sh|bash
 test-shellcheck:
 	@shellcheck $(SHELLCHECK_FILES) && echo "$(PASS) shellcheck finds no issues"
 
-# typos walks the tree, so _typos.toml carries what it has to see, hidden paths included, and CI reads the same file
 .PHONY: test-spellcheck
-test-spellcheck:
+test-spellcheck: typos_ignore
 	@typos && echo "$(PASS) typos finds no issues"
 
 .PHONY: test-mbake

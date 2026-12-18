@@ -119,6 +119,9 @@ home/.claude/*
 home/.npmrc
 home/.npmrc.local
 
+# written by make from .gitmodules
+/.ignore
+
 node_modules/
 
 # luarocks init --local, for the nvim specs

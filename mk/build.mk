@@ -445,6 +445,12 @@ $(npmrc_target): $(NPMRC).in $(wildcard $(NPMRC_LOCAL))
 	chmod 600 $@
 npmrc: $(npmrc_target)
 
+# typos and ripgrep read .ignore, and a walk would otherwise read every submodule's upstream sources
+typos_ignore_target = .ignore
+$(typos_ignore_target): .gitmodules
+	git config --file .gitmodules --get-regexp '\.path$$' | cut -d' ' -f2 > $@
+typos_ignore: $(typos_ignore_target)
+
 # --keep-going: -k ensures independent branches continue even if one fails.
 # MAKEFLAGS += -k
 TARGETS = \

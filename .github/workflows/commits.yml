@@ -5,6 +5,11 @@ on:
     # a squash merge lands under the PR title when there are several commits, so a renamed PR is checked again
     types: [opened, edited, synchronize, reopened]
 
+concurrency:
+  # a force-push leaves the previous run writing the same cache keys; master runs finish undisturbed
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   conventional:
     runs-on: ubuntu-26.04

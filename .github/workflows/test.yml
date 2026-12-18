@@ -6,6 +6,11 @@ on:
       - master
   pull_request:
 
+concurrency:
+  # a force-push leaves the previous run writing the same cache keys; master runs finish undisturbed
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   test:
     runs-on: ubuntu-26.04

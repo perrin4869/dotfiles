@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# supports having different videos per screen, for example, backgroud.DP-4.mkv
+# supports having different videos per screen, for example, background.DP-4.mkv
 BACKGROUND_VIDEO_STEM=~/.config/background
 
 while IFS=' ' read -r screen geometry;
@@ -8,7 +8,7 @@ do
   video="$BACKGROUND_VIDEO_STEM.$screen.mkv"
   [[ -e "$video" ]] && 
     xwinwrap -ni -s -b -ov -g "$geometry" -d -- mpv "$video" --no-audio --loop inf -wid WID --no-stop-screensaver;
-done < <( # requries bash over sh
+done < <( # requires bash over sh
   xrandr | 
   # normalizes primary screens, which appear in the third column, and filters out invalid dimensions and positions
   sed "s/primary //" |

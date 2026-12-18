@@ -3,22 +3,11 @@
 	"allOf": [{ "$ref": "https://pi.dev/schemas/settings.schema.json" }],
 	"properties": {
 		"advisor": { "type": "object", "properties": { "enabled": { "type": "boolean", "default": false } } },
-		"opusplan": {
+		"planRouter": {
 			"type": "object",
 			"properties": {
-				"enabled": { "type": "boolean", "default": false },
-				"plan": {
-					"type": "string",
-					"pattern": "^[^/]+/.+$",
-					"default": "claude-bridge/claude-opus-5-5",
-					"description": "a model as provider/id"
-				},
-				"execute": {
-					"type": "string",
-					"pattern": "^[^/]+/.+$",
-					"default": "claude-bridge/claude-sonnet-5-5",
-					"description": "a model as provider/id"
-				}
+				"plan": { "type": "string", "pattern": "^[^/]+/.+$", "description": "a model as provider/id" },
+				"execute": { "type": "string", "pattern": "^[^/]+/.+$", "description": "a model as provider/id" }
 			}
 		}
 	}

@@ -160,6 +160,20 @@ test('leaves the cache alone while another model is selected', async () => {
 	assert.equal(pings(h).length, 0);
 });
 
+test('pings while plan-router answers on a Claude model', async () => {
+	using clock = mockClock();
+	await using h = await start({
+		extensions: [extension('claude-keepalive'), extension('plan-router')],
+		models: [{ id: 'opus' }, { id: 'sonnet' }],
+		projectSettings: { planRouter: { plan: 'claude-bridge/opus', execute: 'claude-bridge/sonnet' } },
+	});
+	await selectModel(h.session, 'auto', 'plan-router');
+	h.respond(reply('one'), reply('.'));
+	await firstTurn(h);
+	await elapse(clock, h, PING_AFTER);
+	assert.equal(pings(h).length, 1);
+});
+
 test('leaves other providers to pi', async () => {
 	using clock = mockClock();
 	await using h = await start({ provider: 'faux' });

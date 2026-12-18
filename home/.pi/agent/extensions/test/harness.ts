@@ -288,9 +288,8 @@ export function stubTools(...names: string[]): ExtensionFactory {
 	};
 }
 
-// selects another model of the session's provider the way /model does
-export function selectModel(session: AgentSession, id: string) {
-	const provider = session.model?.provider;
+// selects a model the way /model does, of the session's provider unless another is given
+export function selectModel(session: AgentSession, id: string, provider = session.model?.provider) {
 	const model = provider === undefined ? undefined : session.modelRuntime.getModel(provider, id);
 	if (!model) throw new Error(`no ${provider} model ${id}`);
 	return session.setModel(model);

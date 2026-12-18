@@ -19,7 +19,7 @@ export async function settingsSchema() {
 
 	const properties: Record<string, TObject> = {};
 	for (const [key, schema] of definedSettings()) {
-		// every field has a default, so a settings file may set any subset
+		// pi merges each field across the global and project files, so either file may set any subset
 		properties[key] = Type.Partial(schema);
 	}
 	return JSON.stringify({

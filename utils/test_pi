@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 
 const TIMEOUT_MS = 5 * 60 * 1000;
 // commands from our own extensions, which pi loads from ~/.pi/agent/extensions rather than as packages
-const EXPECTED_COMMANDS = ['opusplan'];
+const EXPECTED_COMMANDS = ['redraw'];
 
 class Failure extends Error {}
 

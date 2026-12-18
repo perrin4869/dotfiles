@@ -114,7 +114,7 @@ bindkey '^N' down-history
 bindkey '^?' backward-delete-char
 bindkey '^H' backward-delete-char
 bindkey '^W' backward-kill-word
-# uses fzf keybinings instead
+# uses fzf keybindings instead
 # bindkey '^R' history-incremental-search-backward
 bindkey '^B' backward-char
 bindkey '^F' forward-char

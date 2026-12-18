@@ -88,7 +88,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 		local prefix = '<leader>l'
 		-- Toggle panel with Tree Views
 		map(prefix .. 'v', tvp.toggle_tree_view, 'tree_view.toggle')
-		-- Reveal current current class (trait or object) in Tree View 'metalsPackages'
+		-- Reveal current class (trait or object) in Tree View 'metalsPackages'
 		map(prefix .. 'f', tvp.reveal_in_tree, 'tree_view.reveal_in_tree')
 
 		map(prefix .. 't', vim.cmd.MetalsSelectTestSuite, 'select_test_suite')

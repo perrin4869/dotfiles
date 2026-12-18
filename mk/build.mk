@@ -484,6 +484,7 @@ TARGETS = \
 	logrotate \
 	claude_settings \
 	npmrc \
+	typos_ignore \
 	$(lsps)
 
 .PHONY: build

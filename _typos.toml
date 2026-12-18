@@ -1,7 +1,21 @@
 [files]
-# deps/ vendors upstream sources, whose typos are theirs to fix
-extend-exclude = ["deps"]
+# deps/ vendors upstream sources, whose typos are theirs to fix; git-completion.bash is git's own
+# contrib script, where sed patterns like "[Aa]vailable" are not prose
+extend-exclude = ["deps", "home/.git-completion.bash"]
+# nearly all of this repo lives under a dot-path (home/.config, home/.local, home/.pi, .github),
+# and typos skips hidden files unless told otherwise
+ignore-hidden = false
 
 [default.extend-words]
 # vim short options, as in "set fo-=t"
 fo = "fo"
+# zsh's print -Pn in p10k's color one-liner
+Pn = "Pn"
+# program and plugin names
+noice = "noice"
+tilda = "tilda"
+# misspellings the dictionary does not carry either, so they are flagged again if they come back
+commenstring = "commentstring"
+Intensty = "Intensity"
+keybinings = "keybindings"
+reposotiry = "repository"

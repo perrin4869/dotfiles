@@ -1,7 +1,7 @@
 [files]
-# deps/ vendors upstream sources, whose typos are theirs to fix; git-completion.bash is git's own
-# contrib script, where sed patterns like "[Aa]vailable" are not prose
-extend-exclude = ["deps", "home/.git-completion.bash"]
+# not our prose: git's own completion script, and .git, which the walk enters once hidden paths are on
+# (the submodule trees are in .ignore, which make writes from .gitmodules)
+extend-exclude = [".git", "home/.git-completion.bash"]
 # nearly all of this repo lives under a dot-path (home/.config, home/.local, home/.pi, .github),
 # and typos skips hidden files unless told otherwise
 ignore-hidden = false

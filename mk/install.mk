@@ -130,7 +130,7 @@ $(foreach pair,$(ZEN_PROFILE_PAIRS),\
 
 INSTALL_TARGETS = gitflow qmk_cli zmk_cli $(ZEN_PROFILE_TASKS)
 .PHONY: prepare
-prepare: pre_commit typos_ignore
+prepare: pre_commit
 	pre-commit install
 
 .PHONY: install

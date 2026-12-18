@@ -57,9 +57,6 @@
       "~/.pi/agent/includes"
     ]
   },
-  "pi-ide": {
-    "autoconnect": false
-  },
   "modelThinkingLevels": {
     "ollama-cloud/deepseek-v4-pro:0813": "high"
   },

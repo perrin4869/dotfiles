@@ -28,7 +28,8 @@ repos:
         files: ^(Makefile|mk/.*\.mk)$
       - id: typos
         name: typos
-        entry: typos
+        # a path passed in skips _typos.toml's excludes unless typos is told to respect them anyway
+        entry: typos --force-exclude
         language: system
       - id: mbake
         name: mbake

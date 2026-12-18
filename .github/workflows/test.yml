@@ -28,7 +28,7 @@ jobs:
         with:
           submodules: recursive
           # full history + tags for the superproject and submodules, so builds that rely on
-          # `git describe --tags` (e.g. deps/ccls, or a submodule's own build tooling) behave
+          # `git describe --tags` (e.g. vendor/ccls, or a submodule's own build tooling) behave
           # the same as a real local clone instead of depending on shallow-clone shape
           fetch-depth: 0
       # rustup directly: dtolnay/rust-toolchain exports CARGO_INCREMENTAL=0, which overrides build.incremental
@@ -46,7 +46,7 @@ jobs:
         with:
           go-version: stable
           # caches GOCACHE (compiled packages) and GOMODCACHE; only the final link reruns
-          cache-dependency-path: deps/yubikey-touch-detector/go.sum
+          cache-dependency-path: vendor/yubikey-touch-detector/go.sum
       - name: install lua
         uses: leafo/gh-actions-lua@v13
         with:
@@ -79,13 +79,13 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
-          key: ${{ runner.os }}-cargo-${{ hashFiles('deps/atuin/Cargo.lock', 'home/.local/share/nvim/site/pack/default/opt/difftastic.nvim/Cargo.lock', 'home/.local/share/nvim/site/pack/default/opt/avante.nvim/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('vendor/atuin/Cargo.lock', 'home/.local/share/nvim/site/pack/default/opt/difftastic.nvim/Cargo.lock', 'home/.local/share/nvim/site/pack/default/opt/avante.nvim/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
       - name: cache atuin
         uses: actions/cache@v6
         with:
-          path: deps/atuin/target
-          key: ${{ runner.os }}-atuin-incr-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('.git/modules/deps/atuin/HEAD') }}
+          path: vendor/atuin/target
+          key: ${{ runner.os }}-atuin-incr-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('.git/modules/vendor/atuin/HEAD') }}
           restore-keys: ${{ runner.os }}-atuin-incr-${{ steps.rust.outputs.cachekey }}-
       - name: cache difftastic
         uses: actions/cache@v6

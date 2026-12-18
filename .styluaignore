@@ -1,5 +1,5 @@
 home/.local/
 home/.config/vim/
-deps/
+vendor/
 node_modules/
 home/.config/nvim/spec/libs/

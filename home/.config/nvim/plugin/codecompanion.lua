@@ -8,7 +8,7 @@ local ollama = { name = 'ollama', model = vim.g.codecompanion_ollama_model or 'g
 yall.setup('codecompanion', {
 	adapters = {
 		acp = {
-			-- no built-in adapter for pi; pi-acp (deps/pi-acp) bridges it until pi speaks ACP natively
+			-- no built-in adapter for pi; pi-acp (vendor/pi-acp) bridges it until pi speaks ACP natively
 			pi = function()
 				return {
 					name = 'pi',

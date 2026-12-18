@@ -149,7 +149,7 @@ System settings required:
   ```
 - **Installing acpilight's udev rule** so `xbacklight` can write to `/sys/class/backlight` without root:
   ```sh
-  sudo install -vCDt /etc/udev/rules.d deps/acpilight/90-backlight.rules
+  sudo install -vCDt /etc/udev/rules.d vendor/acpilight/90-backlight.rules
   sudo udevadm trigger -s backlight -c add
   ```
   (also requires your user to be in the `video` group)

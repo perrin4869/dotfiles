@@ -55,7 +55,11 @@ local function check()
 	for _, failure in ipairs(failures) do
 		io.stderr:write(failure .. '\n')
 	end
-	vim.cmd(#failures == 0 and 'qa!' or 'cquit!')
+	-- quitting inside this autocmd skips VimLeavePre, where plugins undo what loading them scheduled (pi-ide's server
+	-- and its lockfile), so let the loop run this after the event
+	vim.schedule(function()
+		vim.cmd(#failures == 0 and 'qa!' or 'cquit!')
+	end)
 end
 
 vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = check })

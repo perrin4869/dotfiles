@@ -29,4 +29,22 @@ describe('scrolloffpad', function()
 		)
 		assert.equal(1, child:exec_lua([[return vim.wo.scrolloffpad]], {}))
 	end)
+
+	-- floaterm's floats are style=minimal, and Neovim does not restore what a minimal float had for a buffer, so the
+	-- reopened terminal window takes the padding of the window it opens from
+	it('leaves the padding off when floaterm reopens its floats', function()
+		assert.equal(
+			0,
+			child:exec_lua(
+				[[
+				vim.cmd('packadd floaterm')
+				require('floaterm').toggle()
+				require('floaterm').toggle()
+				require('floaterm').toggle()
+				return vim.wo.scrolloffpad
+			]],
+				{}
+			)
+		)
+	end)
 end)

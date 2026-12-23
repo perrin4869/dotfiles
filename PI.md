@@ -168,6 +168,11 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 
 `terminal.clearOnShrink` clears the rows left behind when rendered content shrinks. `terminal.showTerminalProgress` reports turn progress through OSC 9;4, which Ghostty shows on the tab.
 
+`pi-autoname` names a session from its own conversation and puts that name in the terminal title, with a Braille spinner while a turn runs (`π - ⠋ - Database retries`) and the bare name once it settles. It names from the first request/response pair, reconsiders the name when that task settles, checks the topic again every 10 minutes, and renames on demand with `/autoname`.
+
+* The title is its own; only one extension should own it. `"titleSpinner": false` in the `home/.pi/agent/pi-autoname.json` that pi writes on first use leaves the terminal title to pi.
+* Naming runs on the session's model, or on the provider/model in `"model"`; `fallbackModels` is where a pinned model falls back to.
+
 ---
 
 ## Interaction

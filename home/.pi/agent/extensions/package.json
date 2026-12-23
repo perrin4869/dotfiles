@@ -18,7 +18,7 @@
   "dependencies": {
     "@gotgenes/pi-permission-system": "55.0.0",
     "tree-sitter-bash": "0.25.1",
-    "web-tree-sitter": "0.27.2"
+    "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
     "@earendil-works/pi-ai": "^1.10.0",

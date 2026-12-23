@@ -3,6 +3,10 @@ yall.pack('pi-ide', 'pi-ide.nvim')
 yall.setup('pi-ide')
 -- pi only autoconnects to a server that is already listening when it starts
 yall.very_lazy('pi-ide')
+-- the server starts at VeryLazy, so these keep its commands reachable before that and in a run that fires no UIEnter
+for _, name in ipairs({ 'PiIde', 'PiReview', 'PiWalk' }) do
+	yall.cmd(name, 'pi-ide')
+end
 
 local diff_review = false
 
@@ -28,6 +32,22 @@ yall.on_load('pi-ide', function()
 		end
 		update()
 	end
+end)
+
+-- pi-ide 0.6.0 registers :Pi for its own server control, a name the terminal already owns; its verbs move to
+-- :PiIde start|stop|status, which keeps pi-ide's completion and hints, and :Pi keeps toggling the terminal
+yall.on_load('pi-ide', function()
+	local commands = require('pi-ide.commands')
+	commands.specs.PiIde = commands.specs.Pi
+	commands.specs.Pi = nil
+	commands.setup()
+	-- the packadd above registered :Pi before this hook ran; pi.nvim registers it again when it loads, so the
+	-- wrapper covers the order where pi.nvim loaded first
+	-- TODO: drop this toggle and spec/pi_ide_spec.lua once pi-ide names its server verbs :PiIde (ldelossa/pi-ide.nvim#3)
+	local toggle = yall.with('pi')(function()
+		require('pi').toggle()
+	end)
+	vim.api.nvim_create_user_command('Pi', toggle, { desc = 'Toggle pi terminal' })
 end)
 
 local function set_diff_review(enabled)

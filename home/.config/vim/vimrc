@@ -109,9 +109,13 @@ set scrolloff=999 " this is more reliable than calling zz after move operations
 if exists('+scrolloffpad')
   set scrolloffpad=1
   " a terminal's cursor sits on the last line, where padding keeps the output centred and scrolling on every line;
-  " Vim spells the event TerminalWinOpen, Neovim TermOpen
+  " 'scrolloffpad' is local to window, and a window showing a terminal buffer keeps its own value: Neovim would restore
+  " what a closed window had for that buffer, but get_winopts() in buffer.c skips that when the window was a
+  " style=minimal float, which floaterm's are, so its terminal takes the padding of the window it reopens from; clear
+  " it wherever a terminal is displayed, and again when one starts in the current window
   augroup terminal_scrolloffpad
     autocmd!
+    autocmd BufWinEnter * if &buftype ==# 'terminal' | setlocal scrolloffpad=0 | endif
     if exists('##TerminalWinOpen')
       autocmd TerminalWinOpen * setlocal scrolloffpad=0
     endif

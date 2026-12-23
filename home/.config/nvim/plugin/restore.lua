@@ -1,3 +1,4 @@
+local quitting = false
 vim.api.nvim_create_autocmd('QuitPre', {
 	callback = function()
 		local restore_wins = {}
@@ -37,7 +38,13 @@ vim.api.nvim_create_autocmd('QuitPre', {
 			-- for _, w in ipairs(restore_wins) do
 			-- 	vim.api.nvim_win_close(w, true)
 			-- end
-			vim.cmd.quitall({ bang = true })
+			-- quitting from here skips VimLeavePre, where plugins undo what loading them started, so defer the quit
+			if #wins > 1 and not quitting then
+				quitting = true
+				vim.schedule(function()
+					vim.cmd.quitall({ bang = true })
+				end)
+			end
 		end
 	end,
 })

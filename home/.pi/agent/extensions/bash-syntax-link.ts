@@ -168,7 +168,10 @@ export default scoped((pi, scope) => {
 		const service = await import('@gotgenes/pi-permission-system')
 			.then(({ getPermissionsService }) => getPermissionsService(ctx.sessionManager.getSessionId()))
 			.catch(() => undefined);
-		if (!service) return warn('pi-permission-system published no service');
+		if (!service) {
+			warn('pi-permission-system published no service');
+			return;
+		}
 		scope.defer(service.registerAuthorizer(LINK, authorizer));
 		// registered for the rest of the session
 		stop();

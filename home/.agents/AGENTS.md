@@ -45,6 +45,10 @@ harder to read, do what reads better and say why.
 - **Least privilege, scoped to its owner.** Grant the narrowest access that works, at the scope that owns it: the public
   keyring files rather than the keyring directory, a repository's rules in that repository, and no user names or machine
   paths in shared config.
+- **Comments describe the code as it is.** A comment earns its place by saying what the code does or why it has to, never
+  by contrasting it with a design that is not in the tree: no "rather than", "instead of", "previously", "used to",
+  "would otherwise". If the sentence only makes sense to someone who saw an earlier version, it belongs in the commit
+  message.
 - **Leave a history that explains itself.** One concern per PR, Conventional Commits, PRs linked to the issues they
   settle, and anything written earlier that turned out wrong corrected where it was written.
 

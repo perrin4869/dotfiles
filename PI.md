@@ -156,7 +156,8 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 
 `pi-permission-system` asks before bash commands (read-only ones excepted) and before access outside the project, and denies secret paths. The global rules are in `home/.pi/agent/extensions/pi-permission-system/config.json`.
 
-* `/permission-system`: configure logging and turn auto-approve on for the session, which answers every ask without a prompt; `pi --auto-approve` sets it for one launch instead.
+* `/permission-system:settings`: configure logging and turn auto-approve on for the session, which answers every ask without a prompt; `/permission-system:auto-approve on` and `pi --auto-approve` do the same, for one launch in the latter case.
+* `/permission-system:rules`: every rule in effect in evaluation order, with this session's approvals; a session rule can be removed or changed there, and a config rule suspended for the session.
 * `.pi/extensions/pi-permission-system/config.json`: per-project rules, loaded only when pi trusts the project.
 * The review log, at `~/.pi/agent/extensions/pi-permission-system/logs/`, records every decision with what decided it, auto-approve included (`auto_approved`), which is how to see what would have asked with it off; it holds command text, so it stays out of the sandbox and out of git.
 

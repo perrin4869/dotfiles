@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run one print-mode prompt against the stub provider in fixtures/pi-print, with the installed config.
+# An extension that breaks a headless run shows up here as a non-zero exit; the RPC check in
+# test_pi_rpc never reaches that point.
+set -euo pipefail
+
+pi=${1:-pi}
+fixture=$(cd "$(dirname "$0")" && pwd)/fixtures/pi-print
+# stub.mjs and provider.js in that directory have to listen on and point at the same port
+port=6555
+stub=
+cleanup() {
+	if [ -n "$stub" ]; then kill "$stub" 2>/dev/null || true; fi
+}
+trap cleanup EXIT INT TERM
+
+node "$fixture/stub.mjs" &
+stub=$!
+
+# the stub answers only once it is bound, so a connect is the readiness signal
+attempt=0
+while ! : 2>/dev/null </dev/tcp/127.0.0.1/"$port"; do
+	attempt=$((attempt + 1))
+	if [ "$attempt" -ge 100 ]; then
+		echo "nothing answers on port $port" >&2
+		exit 1
+	fi
+	sleep 0.05
+done
+
+# provider.js registers the stub as a provider, so neither models.json nor the agent dir has to change
+if ! output=$(timeout 300 "$pi" -e "$fixture/provider.js" --print hi --no-session --provider stub --model stub 2>&1) ||
+	! printf '%s\n' "$output" | grep -qx 'stub reply'; then
+	echo 'pi --print did not answer with the stub reply:' >&2
+	printf '%s\n' "$output" >&2
+	exit 1
+fi
+echo 'pi answered a print prompt'
+

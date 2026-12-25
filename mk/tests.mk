@@ -172,7 +172,8 @@ test-lua-types: $(emmylua_check_target)
 
 .PHONY: test-pi
 test-pi:
-	@$(UTILS)/test_pi $(abspath $(pi_target)) && echo "$(PASS) pi starts cleanly with its packages"
+	@$(UTILS)/test_pi_rpc $(abspath $(pi_target)) && echo "$(PASS) pi starts cleanly with its packages"
+	@$(UTILS)/test_pi_print $(abspath $(pi_target)) && echo "$(PASS) pi answers a print prompt"
 
 .PHONY: test
 test: \

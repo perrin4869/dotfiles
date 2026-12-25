@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Ask pi for its commands over RPC with the installed config. pi installs missing packages on
+# startup, with npm's output on stderr, and reports packages that fail to install or load there as
+# `Error:` or `Warning:` lines. It exits when stdin closes, so the reply arrives on EOF.
+set -euo pipefail
+
+pi=${1:-pi}
+
+# a command substitution captures one stream, so npm's output shares this variable with the reply;
+# the checks below anchor on the shape of the reply line to tell them apart
+if ! out=$(printf '%s\n' '{"type":"get_commands"}' | timeout 300 "$pi" --mode rpc --no-session 2>&1); then
+	echo 'pi over RPC exited non-zero:' >&2
+	printf '%s\n' "$out" >&2
+	exit 1
+fi
+
+if ! grep -q '^{"type":"response","command":"get_commands".*"success":true' <<<"$out"; then
+	echo 'pi did not answer get_commands:' >&2
+	printf '%s\n' "$out" >&2
+	exit 1
+fi
+
+# a command from our own extensions, which pi loads from ~/.pi/agent/extensions rather than as a package
+if ! grep -q '^{"type":"response".*"name":"redraw"' <<<"$out"; then
+	echo 'missing command: redraw' >&2
+	exit 1
+fi
+
+if problems=$(grep -E '^(Error|Warning):' <<<"$out"); then
+	echo 'pi reported problems on startup:' >&2
+	printf '%s\n' "$problems" >&2
+	exit 1
+fi
+
+echo "pi started cleanly with $(grep -o '"name":' <<<"$out" | wc -l) commands"
+

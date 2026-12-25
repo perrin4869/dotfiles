@@ -10,7 +10,7 @@ Project settings go in `.pi/settings.json` at the project root. That file is ign
 
 ## Model
 
-pi defaults to local Ollama (`gemma4:12b`). Claude through `pi-claude-bridge` is opt-in, per project or per session.
+pi defaults to local Ollama (`gemma4:12b`). Claude through `pi-claude-bridge` is opt-in, per project or per session. Its config, `home/.pi/agent/claude-bridge.json`, sets `provider.disableAllHooks`, which disables nothing today, since `~/.claude/settings.json` and the three LSP plugins it enables declare no hooks, and keeps a hook added there later from running, and doing its work twice, inside a bridge turn. `provider.userSettings` keeps its default `true`, since that file also carries the `env` a bridge turn runs with, `SUDO_ASKPASS` included. A project's `.claude/settings.json` is never loaded by the bridge either way.
 
 Ollama Cloud comes from `pi-ollama-cloud` as the `ollama-cloud` provider, with its models discovered from the account and the key read from `OLLAMA_API_KEY` (or `/login`). Its web tools are off in `ollama-cloud.json`, since pi-web-access covers search and fetch.
 
@@ -26,6 +26,14 @@ Per project, in `.pi/settings.json`:
 ```
 
 Per session: `/model`, or `Alt+P` / `Alt+Shift+P` to cycle.
+
+---
+
+## Keys
+
+`home/.pi/agent/keybindings.json` keeps pi's keymaps and makes one trade: `ctrl+p` and `ctrl+n` browse prompt history and move the selection in an open list (`tui.editor.historyPrevious`/`historyNext`, `tui.select.up`/`down`), so cycling models moves to `Alt+P` and `Alt+Shift+P`, and toggling a provider in the scoped models list to `Alt+P`.
+
+`Ctrl+L` stays pi's model selector, and the tree view's labeled-entries filter with it. The redraw this repo adds for a screen another program has damaged is `Alt+R` (`extensions/redraw.ts`), or `/redraw`, which also works while a dialog is open.
 
 ---
 
@@ -156,7 +164,8 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 
 `pi-permission-system` asks before bash commands (read-only ones excepted) and before access outside the project, and denies secret paths. The global rules are in `home/.pi/agent/extensions/pi-permission-system/config.json`.
 
-* `/permission-system`: configure logging and turn auto-approve on for the session, which answers every ask without a prompt; `pi --auto-approve` sets it for one launch instead.
+* `/permission-system:settings`: configure logging and turn auto-approve on for the session, which answers every ask without a prompt; `/permission-system:auto-approve on` and `pi --auto-approve` do the same, for one launch in the latter case.
+* `/permission-system:rules`: every rule in effect in evaluation order, with this session's approvals; a session rule can be removed or changed there, and a config rule suspended for the session.
 * `.pi/extensions/pi-permission-system/config.json`: per-project rules, loaded only when pi trusts the project.
 * The review log, at `~/.pi/agent/extensions/pi-permission-system/logs/`, records every decision with what decided it, auto-approve included (`auto_approved`), which is how to see what would have asked with it off; it holds command text, so it stays out of the sandbox and out of git.
 
@@ -194,6 +203,14 @@ The extension spawns the commands itself rather than through the `bash` tool, so
 ## Interaction
 
 `steeringMode` and `followUpMode` are `all`: a message sent during a run, and a follow-up queued behind it, are delivered together rather than one at a time.
+
+---
+
+## Transcript
+
+`pi-tidy` folds a run into one line and frames the extension messages around it. `tidy.thinkingOpen` starts thinking blocks open instead of folded to a `thinking` row, so `"hideThinkingBlock": false` reaches the transcript; a folded turn still hides its process thinking until it is opened.
+
+`foldNotices`, `foldMessages` and `foldPrompts` are off. They fold an extension's info notice, the custom message types listed in `foldMessages`, and a prompt matching a pattern in `foldPrompts` into the run each arrived in. `/tidy settings` changes all of it from the keyboard.
 
 ---
 

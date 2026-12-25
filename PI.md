@@ -190,6 +190,14 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 
 ---
 
+## Transcript
+
+`pi-tidy` folds a run into one line and frames the extension messages around it. `tidy.thinkingOpen` starts thinking blocks open instead of folded to a `thinking` row, so `"hideThinkingBlock": false` reaches the transcript; a folded turn still hides its process thinking until it is opened.
+
+`foldNotices`, `foldMessages` and `foldPrompts` are off. They fold an extension's info notice, the custom message types listed in `foldMessages`, and a prompt matching a pattern in `foldPrompts` into the run each arrived in. `/tidy settings` changes all of it from the keyboard.
+
+---
+
 ## Notices
 
 `notices` turns on the four transcript notices. `cacheMisses` reports a response that re-bills a significant part of the prompt cache, such as after a model switch or an idle gap; `cacheWarming` shows the cost of cache warming requests; `compactionCosts` the cost of compactions and branch summaries; and `reasoningDrops` the reasoning items a provider drops from a request. Together they show where a session's token cost goes. `collapseChangelog` shows one line per package after an update instead of the full changelog.

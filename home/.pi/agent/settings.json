@@ -80,6 +80,9 @@
     "showTerminalProgress": true
   },
   "hideThinkingBlock": true,
+  "tidy": {
+    "thinkingOpen": true
+  },
   "piNotify": {
     "dashboardTmuxKeyNeedsPrefix": true,
     "osc777": false,

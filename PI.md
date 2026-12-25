@@ -164,6 +164,22 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 
 ---
 
+## Claude hooks
+
+`pi-claude-hooks` runs the command hooks a Claude Code project declares in `.claude/settings.json` and `.claude/settings.local.json`, plus those in `~/.claude/settings.json`, on pi's own events, so a teammate's format-on-edit or guard hook works without Claude Code. It is installed and off: `"enabled": false` in `home/.pi/agent/claude-hooks.json`, and a project opts in by adding `.pi/claude-hooks.json`:
+
+```json
+{
+  "enabled": true
+}
+```
+
+A project's hooks load only once pi trusts it, and its own `disableAllHooks` still turns them off; `pi -e npm:@jordyvanvorselen/pi-claude-hooks` loads the extension for one run without installing it, but the opt-in file is still what decides whether hooks run.
+
+The extension spawns the commands itself rather than through the `bash` tool, so neither `pi-permission-system` nor `pi-sandbox` sees them: project trust is the whole boundary, and a hook runs with your own shell's full reach. A `PreToolUse` hook's `deny` or `ask` is an extra veto, not a replacement for the rules above. Plugin hooks, skill frontmatter hooks, managed settings, and the `http`, `prompt`, `agent` and `mcp_tool` hook types are skipped with a warning.
+
+---
+
 ## Terminal
 
 `terminal.clearOnShrink` clears the rows left behind when rendered content shrinks. `terminal.showTerminalProgress` reports turn progress through OSC 9;4, which Ghostty shows on the tab.

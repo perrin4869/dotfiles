@@ -8,7 +8,7 @@ import { RecordingTerminal } from './recording-terminal.ts';
 
 // the full-redraw path clears the screen and the scrollback before repainting; a plain render never does
 const CLEAR = '\x1b[2J\x1b[H\x1b[3J';
-const CTRL_L = '\x0c';
+const ALT_R = '\x1br';
 
 type Probe = {
 	session: AgentSession;
@@ -36,9 +36,9 @@ async function withTui(run: (probe: Probe) => Promise<void> | void) {
 	return terminal.output;
 }
 
-test('ctrl+l clears and repaints the screen', async () => {
+test('alt+r clears and repaints the screen', async () => {
 	const output = await withTui(({ session }) =>
-		session.extensionRunner.getShortcuts({}).get('ctrl+l')?.handler(session.extensionRunner.createContext()),
+		session.extensionRunner.getShortcuts({}).get('alt+r')?.handler(session.extensionRunner.createContext()),
 	);
 	assert.ok(output.includes(CLEAR));
 });
@@ -48,20 +48,20 @@ test('/redraw clears and repaints the screen', async () => {
 	assert.ok(output.includes(CLEAR));
 });
 
-test('ctrl+l redraws while a dialog is open', async () => {
+test('alt+r redraws while a dialog is open', async () => {
 	const output = await withTui(async ({ prompt, terminal }) => {
 		await prompt('ui_prompt_start');
-		terminal.type(CTRL_L);
+		terminal.type(ALT_R);
 	});
 	assert.ok(output.includes(CLEAR));
 });
 
-test('leaves ctrl+l alone without a dialog, and after one closes', async () => {
+test('leaves alt+r alone without a dialog, and after one closes', async () => {
 	const output = await withTui(async ({ prompt, terminal }) => {
-		terminal.type(CTRL_L);
+		terminal.type(ALT_R);
 		await prompt('ui_prompt_start');
 		await prompt('ui_prompt_end');
-		terminal.type(CTRL_L);
+		terminal.type(ALT_R);
 	});
 	assert.ok(!output.includes(CLEAR));
 });

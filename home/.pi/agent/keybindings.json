@@ -6,7 +6,5 @@
   "tui.select.down": ["down", "ctrl+n"],
   "app.model.cycleForward": "alt+p",
   "app.model.cycleBackward": "alt+shift+p",
-  "app.model.select": "alt+l",
-  "app.models.toggleProvider": "alt+p",
-  "app.tree.filter.labeledOnly": "alt+shift+l"
+  "app.models.toggleProvider": "alt+p"
 }

@@ -51,6 +51,7 @@
     "allowWrite": [
       ".",
       "/tmp",
+      "/dev/shm",
       "~/.cache",
       "~/.npm",
       "~/.pi/agent/includes/scratchpad.md"

@@ -23,6 +23,12 @@ Things to fix later live in a file of my own, outside the repository, and inject
 
 @~/.pi/agent/includes/scratchpad.md
 
+# Scratch files
+
+`/tmp` is persisted here, on the root filesystem, so an extracted package tree outlives the session that made it. Extract into `/dev/shm` instead, which `sandbox.json` binds into the sandbox: `mktemp -d /dev/shm/pi.XXXXXX` gives a 0700 directory that disappears at reboot and never needs deleting.
+
+Anything else that looks like tmpfs is private to one command: without a write allowance, `/dev/shm` and `/run/user/...` are rebuilt for every `bash` call, so a file written in one is gone in the next. That makes `/tmp` the only place a multi-command scratch survives, which is why it has to be cleaned up by hand.
+
 # sudo
 
 - `sudo` cannot run while the sandbox is on: commands run with `no new privileges`, so sudo never gets root. If a task needs it, ask me to turn the sandbox off (`/sandbox-disable`), run the command, and ask me to turn it back on (`/sandbox-enable`).

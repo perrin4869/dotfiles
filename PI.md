@@ -10,7 +10,7 @@ Project settings go in `.pi/settings.json` at the project root. That file is ign
 
 ## Model
 
-pi defaults to local Ollama (`gemma4:12b`). Claude through `pi-claude-bridge` is opt-in, per project or per session.
+pi defaults to local Ollama (`gemma4:12b`). Claude through `pi-claude-bridge` is opt-in, per project or per session. Its config, `home/.pi/agent/claude-bridge.json`, sets `provider.disableAllHooks`, which disables nothing today, since `~/.claude/settings.json` and the three LSP plugins it enables declare no hooks, and keeps a hook added there later from running, and doing its work twice, inside a bridge turn. `provider.userSettings` keeps its default `true`, since that file also carries the `env` a bridge turn runs with, `SUDO_ASKPASS` included. A project's `.claude/settings.json` is never loaded by the bridge either way.
 
 Ollama Cloud comes from `pi-ollama-cloud` as the `ollama-cloud` provider, with its models discovered from the account and the key read from `OLLAMA_API_KEY` (or `/login`). Its web tools are off in `ollama-cloud.json`, since pi-web-access covers search and fetch.
 

@@ -29,6 +29,14 @@ Per session: `/model`, or `Alt+P` / `Alt+Shift+P` to cycle.
 
 ---
 
+## Keys
+
+`home/.pi/agent/keybindings.json` keeps pi's keymaps and makes one trade: `ctrl+p` and `ctrl+n` browse prompt history and move the selection in an open list (`tui.editor.historyPrevious`/`historyNext`, `tui.select.up`/`down`), so cycling models moves to `Alt+P` and `Alt+Shift+P`, and toggling a provider in the scoped models list to `Alt+P`.
+
+`Ctrl+L` stays pi's model selector, and the tree view's labeled-entries filter with it. The redraw this repo adds for a screen another program has damaged is `Alt+R` (`extensions/redraw.ts`), or `/redraw`, which also works while a dialog is open.
+
+---
+
 ## Tools
 
 `codemode` is on by default. It lets the model write a JavaScript script that calls pi's other tools in a QuickJS sandbox, so a script can run calls in parallel and filter large output before the model sees it. The switch is `defaultTools`, the list of tools enabled at startup:

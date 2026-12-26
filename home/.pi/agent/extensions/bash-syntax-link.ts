@@ -11,7 +11,8 @@
 //   2. they gain a floor exemption, the way `time`, `timeout`, `nice`, `stdbuf` and `setsid` did in #963.
 //      FloorExemption in src/types.ts names core-reader, execution-modifier and no-command today; a syntax member would
 //      be this case.
-// Either way, delete this file, its test, and the "bash-syntax" entry in the authorizerChain.
+// Either way, delete this file, its test and fixture, the "bash-syntax" entry in the authorizerChain, and what only this
+// link uses: lib/tree-sitter.ts, memoGlobal, web-tree-sitter and tree-sitter-bash.
 //
 // Adjacent upstream work that would NOT retire it on its own:
 //   #804 structured command rules: changes how a rule names a command, not which units ask. A structured rule still
@@ -25,10 +26,6 @@ import type { Authorizer } from '@gotgenes/pi-permission-system';
 import type { Node, Parser } from 'web-tree-sitter';
 import { authorizerLink } from '#lib/authorizer-link';
 import { getParser } from '#lib/tree-sitter';
-
-// An authorizer link for pi-permission-system: allows a bash ask when every unit still asking is shell syntax that
-// runs no program itself. Commands nested in those units are units of their own, so one still asking keeps the ask.
-// Enable with `"authorizerChain": ["bash-syntax"]` in pi-permission-system's config.json.
 
 // statements that run only the commands inside them, which pi-permission-system gates as units of their own
 const COMPOUND = new Set([
@@ -136,7 +133,9 @@ function unitRunsNoProgram(parser: Parser, unit: string) {
 // one verdict object, since no refusing path carries a reason
 const DEFER = { kind: 'defer' } as const;
 
-// path and external_directory asks are left to the user; pi-permission-system would not honor an allow there anyway
+// Allows a bash ask when every unit still asking is syntax. Commands nested in a unit are units of their own, so one that
+// still asks keeps the ask. path and external_directory asks are left to the user; pi-permission-system would not honor
+// an allow there anyway.
 const authorizer: Authorizer['authorize'] = async ({ accessIntent }) => {
 	if (accessIntent?.surface !== 'bash') return DEFER;
 	const units = accessIntent.askingUnits;

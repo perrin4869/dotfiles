@@ -13,7 +13,8 @@ Only what every agent needs belongs here.
 
 ## Temporary files
 
-- Scratch files go under `$TMPDIR`, never directly in `/tmp`. It is a directory of the session's own, `/tmp/agents-<uid>/session-<id>`, so what a session left behind can be told apart, and wiping `/tmp/agents-<uid>` removes all of it. Use plain `mktemp -d`, which follows `$TMPDIR`, and give file tools the path it printed.
+- Scratch files go under `$TMPDIR`, never directly in `/tmp`. It is the session's own directory, `/tmp/agents-<uid>/session-<id>`, so names need no random part: use a subdirectory named after the task, such as `$TMPDIR/pi-sandbox-pr`. Subagents share it, so give each its own.
+- File tools do not expand variables, so pass them the full path.
 - If `$TMPDIR` is unset or is not such a directory, make one and use it for the whole session: `mkdir -p "/tmp/agents-$(id -u)" && mktemp -d "/tmp/agents-$(id -u)/session-XXXXXX"`.
 
 ## How I like code written

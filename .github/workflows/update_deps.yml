@@ -24,6 +24,7 @@ jobs:
           - nerdfonts
           - pi
           - rtk
+          - oama
 
     steps:
       - uses: actions/checkout@v7

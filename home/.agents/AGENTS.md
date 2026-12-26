@@ -11,6 +11,10 @@ Only what every agent needs belongs here.
 
 - When asking the user to run a command themselves (e.g. it needs `sudo`, physical interaction like a FIDO touch, or otherwise can't be run directly), copy that command to the system clipboard the same way, in addition to showing it in the response — unless the user has said otherwise for that session. This applies even to single-line commands, not just multiline text.
 
+## Temporary files
+
+- Scratch files go under `$TMPDIR`, never directly in `/tmp`, so that wiping one directory removes all of them. Use plain `mktemp -d`, which follows `$TMPDIR`, and give file tools the path it printed. If `$TMPDIR` is unset, use `/tmp/agents-$(id -u)`.
+
 ## How I like code written
 
 What I'm after is code that reads simply, does no more than it needs to, and stays cheap to change. The points below

@@ -50,7 +50,7 @@
     ],
     "allowWrite": [
       ".",
-      "/tmp",
+      "/tmp/agents-*/**",
       "~/.cache",
       "~/.npm",
       "~/.pi/agent/includes/scratchpad.md"

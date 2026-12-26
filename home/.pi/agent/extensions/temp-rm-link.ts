@@ -12,11 +12,11 @@ const agentsTmp = () => `/tmp/agents-${getuid!()}`;
 const PLAIN = /^[\w\s./+@%,:=-]+$/;
 
 function staysInTmp(command: string) {
+	if (!PLAIN.test(command)) return false;
 	const [, ...args] = command.split(/\s+/);
 	// no rm option takes a separate value, so every positional is a path
 	const { positionals } = parseArgs({ args, strict: false, allowPositionals: true });
 	return (
-		PLAIN.test(command) &&
 		positionals.length > 0 &&
 		positionals.every((path) => isAbsolute(path) && resolve(path).startsWith(agentsTmp() + sep))
 	);

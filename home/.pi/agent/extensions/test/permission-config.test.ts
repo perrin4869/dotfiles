@@ -128,6 +128,8 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		`rm -r ${relative('', `${TMP}/a`)}`,
 		`rm -r --force build ${TMP}/a`,
 		`rm -rf ${TMP}/../a`,
+		`rm -rf ${TMP}/`,
+		`rm -rf ${TMP}/a/..`,
 	];
 	// external_directory refuses these before the bash rules are read
 	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/a /etc`];

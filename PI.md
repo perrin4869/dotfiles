@@ -175,7 +175,7 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 * `.pi/extensions/pi-permission-system/config.json`: per-project rules, loaded only when pi trusts the project.
 * The review log, at `~/.pi/agent/extensions/pi-permission-system/logs/`, records every decision with what decided it, auto-approve included (`auto_approved`), which is how to see what would have asked with it off; it holds command text, so it stays out of the sandbox and out of git.
 
-A recursive `rm` is allowed on literal paths inside `/tmp/agents-<uid>` and denied elsewhere, by the `temp-rm` link in `extensions/temp-rm-link.ts`, since a pattern cannot name the uid.
+A recursive `rm` is allowed on literal paths inside `/tmp/agents-<uid>` and denied elsewhere. The config asks about every `rm` with a dash in it, and the `temp-rm` link in `extensions/temp-rm-link.ts` answers, since a pattern can neither name the uid nor find `-r` among other flags.
 
 `cc-safety-net` runs first and hard-blocks destructive commands; it has no per-project switch.
 

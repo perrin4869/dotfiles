@@ -13,7 +13,8 @@ Only what every agent needs belongs here.
 
 ## Temporary files
 
-- Scratch files go under `$TMPDIR`, never directly in `/tmp`, so that wiping one directory removes all of them. Use plain `mktemp -d`, which follows `$TMPDIR`, and give file tools the path it printed. If `$TMPDIR` is unset, use `/tmp/agents-$(id -u)`.
+- Scratch files go under `$TMPDIR`, never directly in `/tmp`. It is a directory of the session's own, `/tmp/agents-<uid>/session-<id>`, so what a session left behind can be told apart, and wiping `/tmp/agents-<uid>` removes all of it. Use plain `mktemp -d`, which follows `$TMPDIR`, and give file tools the path it printed.
+- If `$TMPDIR` is unset or is not such a directory, make one and use it for the whole session: `mkdir -p "/tmp/agents-$(id -u)" && mktemp -d "/tmp/agents-$(id -u)/session-XXXXXX"`.
 
 ## How I like code written
 

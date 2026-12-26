@@ -99,7 +99,7 @@ Memory comes from `pi-hermes-memory`, under `~/.pi/agent/pi-hermes-memory`: `MEM
 
 `hermes-memory-config.json` turns off what pi-hermes would otherwise call a model for on its own: the background review every 10 turns, the flush on session shutdown, and correction detection. The flush before compaction stays on, since compaction loses the prompt cache anyway and that flush is what carries open work forward; consolidation also stays, since it only runs when a memory file passes its character cap.
 
-Open items live in `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine.
+Open items live in `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine. The package comes before `pi-ide` and `rpiv-args` in `packages`: those return a whole prompt, and pi drops a section added after that. `/context-include:status` shows what was included, and what `contextInclude.allowedRoots` kept out.
 
 What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by every project.
 
@@ -115,11 +115,11 @@ What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by ever
 
 ## Tool output
 
-`pi-rtk-optimizer` rewrites the `bash` tool's commands into their `rtk` equivalents (`rtk git status`, `rtk ls`, `rtk git log`), with `rtk` itself from `make rtk`, which downloads it into `vendor/rtk` for `~/.local/bin/rtk` to link to. On this checkout the rewrite takes `git status` from 883 to 393 characters, `git log -20` from 10,398 to 4,869, `ls -la` from 725 to 239, and `find` from 1,315 to 520.
+`pi-rtk-optimizer` rewrites the `bash` tool's commands into their `rtk` equivalents (`rtk git status`, `rtk git log`), with `rtk` itself from `make rtk`, which downloads it into `vendor/rtk` for `~/.local/bin/rtk` to link to. On this checkout the rewrite takes `git status` from 883 to 393 characters and `git log -20` from 10,398 to 4,869.
 
 The package's own output compaction is off, in `home/.pi/agent/extensions/pi-rtk-optimizer/config.json`. Left on, it reads the long `git status` format as one conflict with no file names, reduces a failing `npm test` to its counts without the test name or the actual and expected values, and cuts output at 12,000 characters mid-hunk.
 
-`git diff` stays unrewritten (`exclude_commands` in `home/.config/rtk/config.toml`): `diff.external = difft` renders a side-by-side diff that `rtk git diff` cannot parse, so it prints the stat and drops every hunk. `suppress_hook_warning` keeps rtk's "no hook installed" line, which is about its own shell hooks, out of command output. Both settings apply only because `sandbox.json` lets the sandbox read `~/.config/rtk`; without it rtk falls back to its defaults.
+`git diff` stays unrewritten (`exclude_commands` in `home/.config/rtk/config.toml`): `diff.external = difft` renders a side-by-side diff that `rtk git diff` cannot parse, so it prints the stat and drops every hunk. `ls`, `grep`, `rg` and `find` stay unrewritten too: rtk drops owners and dates from `ls`, and cuts long match and file lists. `suppress_hook_warning` keeps rtk's "no hook installed" line, which is about its own shell hooks, out of command output. Both settings apply only because `sandbox.json` lets the sandbox read `~/.config/rtk`; without it rtk falls back to its defaults.
 
 * `/rtk` opens the extension's settings, from rewrite mode to the compaction switches above. `showRewriteNotifications` is off, so rewrites happen without a notice per command.
 * `rtk gain` shows rtk's savings history; it reads the database the extension points `RTK_DB_PATH` at, since rtk's default path is read-only under the sandbox.
@@ -143,6 +143,8 @@ The runtime makes `/tmp/agents-<uid>` writable for `bash` by itself. The `/tmp/a
 Commands typed with `!` run outside the sandbox (`"sandboxUserShell": false` above). `bg_run` jobs (pi-background) go through the `bash` tool like any other command, so they stay inside it: a job that daemonizes and exits does not survive, since its namespace ends with the command.
 
 Commands in `~/.local/bin` are allowed one by one (`~/.local/bin/*`): the links point into the repo, so the sandbox binds each target at the link's own path. A script that loads files next to its real path, such as `eslint_d`, does not run sandboxed (#7043).
+
+pi's docs and examples are readable at `~/.local/share/pi`, a stowed link to `vendor/pi`. `PI_PACKAGE_DIR` in `.xprofile` makes the prompt name that path instead of the checkout.
 
 Allowances saved "for all projects" write through the stowed symlink into `home/.pi/agent/sandbox.json`, so they show up in this repo. Review them before committing.
 
@@ -172,6 +174,8 @@ Its tools are `mcp__filesystem__*` (`search_files` for a ripgrep or glob search,
 * `/permission-system:rules`: every rule in effect in evaluation order, with this session's approvals; a session rule can be removed or changed there, and a config rule suspended for the session.
 * `.pi/extensions/pi-permission-system/config.json`: per-project rules, loaded only when pi trusts the project.
 * The review log, at `~/.pi/agent/extensions/pi-permission-system/logs/`, records every decision with what decided it, auto-approve included (`auto_approved`), which is how to see what would have asked with it off; it holds command text, so it stays out of the sandbox and out of git.
+
+A recursive `rm` is allowed on literal paths inside `/tmp/agents-<uid>` and denied elsewhere, by the `temp-rm` link in `extensions/temp-rm-link.ts`, since a pattern cannot name the uid.
 
 `cc-safety-net` runs first and hard-blocks destructive commands; it has no per-project switch.
 

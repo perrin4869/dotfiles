@@ -1,6 +1,6 @@
 {
 	"reviewLogFieldMaxWidth": 4000,
-	"authorizerChain": ["bash-syntax"],
+	"authorizerChain": ["temp-rm", "bash-syntax"],
 	"shellTools": {
 		"bg_run": {
 			"commandArgument": "command",
@@ -61,6 +61,8 @@
 			"sort *": "allow",
 			"uniq *": "allow",
 			"tee *": "allow",
+			"strings *": "allow",
+			"tr *": "allow",
 			"timeout *": "allow",
 			"git push*": "ask",
 			"git reset --hard*": "ask",
@@ -77,15 +79,20 @@
 			"gh auth refresh*": "ask",
 			"find * -delete*": "ask",
 			"find * -exec*": "ask",
-			"rm -rf *": "deny",
-			"rm -r*": "deny",
-			"rm -R*": "deny",
-			"rm --recursive*": "deny",
+			"rm -r*": "ask",
+			"rm -R*": "ask",
+			"rm --recursive*": "ask",
 			"gh pr merge*": "deny",
 			"gh api *mergePullRequest*": "deny",
 			"gh auth token*": "deny",
 			"gh auth status --show-token*": "deny"
 		},
-		"external_directory": { "*": "ask", "~/.pi/agent/includes/*": "allow" }
+		"external_directory": {
+			"*": "ask",
+			"/tmp/agents-*/*": "allow",
+			"~/.pi/agent/includes/*": "allow",
+			"*/..": "ask",
+			"*/../*": "ask"
+		}
 	}
 }

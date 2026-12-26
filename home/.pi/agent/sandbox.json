@@ -32,10 +32,13 @@
     "allowRead": [
       ".",
       "~/.local/bin/*",
+      "~/.local/share/pi",
       "~/.local/share/pipx",
       "~/.local/lib",
       "~/.config/git",
       "~/.config/rtk",
+      "~/.agents",
+      "~/.pi/agent/includes",
       "~/.cache",
       "~/.npm",
       "~/.config/gh",

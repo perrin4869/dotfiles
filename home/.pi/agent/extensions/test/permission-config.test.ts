@@ -1,5 +1,6 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
+import { mkdir, mkdtempDisposable, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Type } from 'typebox';
@@ -20,7 +21,7 @@ async function decide(commands: string[]) {
 	let asking: string[] = [];
 	using restoreEnv = overrideEnv({ PI_CODING_AGENT_DIR: AGENT_DIR });
 	await using harness = await startSession({
-		extensions: [permissionSystem, extension('bash-syntax-link')],
+		extensions: [permissionSystem, extension('bash-syntax-link'), extension('temp-rm-link')],
 		factories: [
 			(pi) => {
 				pi.events.on('permissions:decision', (event) => {
@@ -76,8 +77,6 @@ const UNDOABLE = [
 ];
 
 const FORBIDDEN = [
-	'rm -r build',
-	'rm -rf build',
 	'gh auth token',
 	'gh pr merge 7051 --squash',
 	'gh api graphql -f query=mutation{mergePullRequest(input:{pullRequestId:"PR_x"})}',
@@ -109,4 +108,28 @@ test('denies what no prompt should reach', async () => {
 		await decide(FORBIDDEN),
 		FORBIDDEN.map(() => ['policy_deny']),
 	);
+});
+
+const TMP = `/tmp/agents-${process.getuid?.()}`;
+
+test('lets a recursive rm run inside the agents temporary directory only', async () => {
+	await mkdir(TMP, { recursive: true, mode: 0o700 });
+	await using dir = await mkdtempDisposable(join(TMP, 'rm-'));
+	await symlink(import.meta.dirname, join(dir.path, 'link'));
+	const allowed = [`rm -r ${dir.path}`, `rm -rf ${dir.path}/a ${dir.path}/b`, `rm -r ${dir.path}/link`];
+	const denied = [
+		'rm -r build',
+		'rm -rf build',
+		`rm -rf ${TMP}0/a`,
+		`rm -rf ${dir.path}/link/a`,
+		`rm -rf ${dir.path}/{a,b}`,
+		'rm -rf $TMPDIR/a',
+	];
+	// external_directory refuses these before the bash rules are read
+	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/../a`, `rm -rf ${dir.path} /etc`, `cat ${TMP}/../../etc/passwd`];
+	assert.deepEqual(await decide([...allowed, ...denied, ...outside]), [
+		...allowed.map(() => ['authorizer_allowed']),
+		...denied.map(() => ['authorizer_denied']),
+		...outside.map(() => []),
+	]);
 });

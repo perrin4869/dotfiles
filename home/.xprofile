@@ -21,6 +21,8 @@ export FILE="${FILE:-filemanager}"
 export MENU="${MENU:-menu}"
 export BROWSER="${BROWSER:-browser}"
 export EDITOR="${EDITOR:-editor}"
+# pi names its docs by this path in the prompt; unset, it names the checkout its binary is linked from
+export PI_PACKAGE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/pi"
 
 if [[ -z ${IM+x} ]]; then
   if have fcitx5 || have fcitx; then

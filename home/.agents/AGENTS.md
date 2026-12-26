@@ -11,12 +11,6 @@ Only what every agent needs belongs here.
 
 - When asking the user to run a command themselves (e.g. it needs `sudo`, physical interaction like a FIDO touch, or otherwise can't be run directly), copy that command to the system clipboard the same way, in addition to showing it in the response — unless the user has said otherwise for that session. This applies even to single-line commands, not just multiline text.
 
-## Temporary files
-
-- Scratch files go under `$TMPDIR`, never directly in `/tmp`. It is the session's own directory, `/tmp/agents-<uid>/session-<id>`, so names need no random part: use a subdirectory named after the task, such as `$TMPDIR/pi-sandbox-pr`. Subagents share it, so give each its own.
-- File tools do not expand variables, so pass them the full path.
-- If `$TMPDIR` is unset or is not such a directory, make one and use it for the whole session: `mkdir -p "/tmp/agents-$(id -u)" && mktemp -d "/tmp/agents-$(id -u)/session-XXXXXX"`.
-
 ## How I like code written
 
 What I'm after is code that reads simply, does no more than it needs to, and stays cheap to change. The points below

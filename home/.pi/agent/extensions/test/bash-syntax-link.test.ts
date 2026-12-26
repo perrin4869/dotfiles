@@ -1,4 +1,5 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { mock, test } from 'node:test';
@@ -137,11 +138,22 @@ test('registers the link once for every prompt of a session', async () => {
 	}
 });
 
-test('fails when pi-permission-system published no service', async () => {
+// how the link's registration failed without a running pi-permission-system, if it did
+async function registrationErrors(factories: ExtensionFactory[]) {
 	const onError = mock.fn<NonNullable<BindOptions['onError']>>();
-	// the link alone: no extension publishes a service, so nothing can register it
-	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], onError });
+	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], factories, onError });
 	harness.respond(fauxAssistantMessage('ok'));
 	await harness.session.prompt('go');
-	assert.match(onError.mock.calls.map((call) => call.arguments[0].error).join('\n'), /^bash-syntax: .*not running/);
+	return onError.mock.calls.map((call) => call.arguments[0].error);
+}
+
+test('does nothing in a project that leaves pi-permission-system out', async () => {
+	assert.deepEqual(await registrationErrors([]), []);
+});
+
+test('fails when pi-permission-system is loaded but published no service', async () => {
+	const errors = await registrationErrors([
+		(pi) => pi.registerCommand('permission-system:rules', { handler: () => Promise.resolve() }),
+	]);
+	assert.match(errors.join('\n'), /^bash-syntax: .*published no service/);
 });

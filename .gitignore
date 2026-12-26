@@ -110,6 +110,7 @@ tmp_bench.log
 *.installed
 
 # restored from home/skills-lock.json by `make skills`
+home/.agents/skills/handoff/
 home/.agents/skills/skill-creator/
 
 home/.claude/*

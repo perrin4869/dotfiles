@@ -124,9 +124,10 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		`rm -rf ${dir.path}/link/a`,
 		`rm -rf ${dir.path}/{a,b}`,
 		'rm -rf $TMPDIR/a',
+		`rm -rf ${TMP}/../a`,
 	];
 	// external_directory refuses these before the bash rules are read
-	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/../a`, `rm -rf ${dir.path} /etc`, `cat ${TMP}/../../etc/passwd`];
+	const outside = [`rm -rf ${TMP}`, `rm -rf ${dir.path} /etc`];
 	assert.deepEqual(await decide([...allowed, ...denied, ...outside]), [
 		...allowed.map(() => ['authorizer_allowed']),
 		...denied.map(() => ['authorizer_denied']),

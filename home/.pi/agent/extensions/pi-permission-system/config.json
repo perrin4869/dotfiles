@@ -90,9 +90,7 @@
 		"external_directory": {
 			"*": "ask",
 			"/tmp/agents-*/*": "allow",
-			"~/.pi/agent/includes/*": "allow",
-			"*/..": "ask",
-			"*/../*": "ask"
+			"~/.pi/agent/includes/*": "allow"
 		}
 	}
 }

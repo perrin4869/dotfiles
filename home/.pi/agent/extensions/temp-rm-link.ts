@@ -15,12 +15,10 @@ function isAllowed(command: string) {
 	const [, ...args] = command.split(/\s+/);
 	// no rm option takes a separate value, so every positional is a path
 	const { values, positionals } = parseArgs({ args, strict: false, allowPositionals: true });
-	// -r, -R and --recursive, which rm also takes shortened
-	const recursive = Object.keys(values).some((flag) => flag === 'R' || 'recursive'.startsWith(flag));
+	// without -r, -R or --recursive, which rm also takes shortened, there is nothing to check
+	if (!Object.keys(values).some((flag) => flag === 'R' || 'recursive'.startsWith(flag))) return true;
 	return (
-		!recursive ||
-		(PLAIN.test(command) &&
-			positionals.every((path) => isAbsolute(path) && resolve(path).startsWith(agentsTmp() + sep)))
+		PLAIN.test(command) && positionals.every((path) => isAbsolute(path) && resolve(path).startsWith(agentsTmp() + sep))
 	);
 }
 

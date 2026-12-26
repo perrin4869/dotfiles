@@ -98,6 +98,10 @@ vendor/pi-*-linux-*.tar.gz
 
 vendor/rtk
 vendor/rtk-*-unknown-linux-*.tar.gz
+vendor/rtk
+vendor/rtk-*-unknown-linux-*.tar.gz
+vendor/caldir
+vendor/caldir-*-unknown-linux-musl.tar.gz
 
 vendor/coursier
 vendor/metals

@@ -90,7 +90,7 @@
 		"external_directory": {
 			"*": "ask",
 			"/tmp/agents-*/*": "allow",
-			"~/.pi/agent/includes/*": "allow"
+			"~/.pi/agent/includes/scratchpad.md": "allow"
 		}
 	}
 }

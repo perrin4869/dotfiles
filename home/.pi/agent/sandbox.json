@@ -38,7 +38,6 @@
       "~/.config/git",
       "~/.config/rtk",
       "~/.agents",
-      "~/.pi/agent/includes",
       "~/.cache",
       "~/.npm",
       "~/.config/gh",

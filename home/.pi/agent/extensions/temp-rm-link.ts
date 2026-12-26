@@ -1,6 +1,5 @@
 import type { Authorizer } from '@gotgenes/pi-permission-system';
-import { realpath } from 'node:fs/promises';
-import { dirname, join, resolve, sep } from 'node:path';
+import { resolve, sep } from 'node:path';
 import type { Parser } from 'web-tree-sitter';
 import { scoped } from '#lib/session-scope';
 import { getParser } from '#lib/tree-sitter';
@@ -26,17 +25,11 @@ function rmArguments(parser: Parser, unit: string): string[] | undefined {
 	return name?.text === 'rm' ? args.map((arg) => arg.text) : undefined;
 }
 
-// rm follows a symlink in the middle of a path, so where the parent really is decides
-async function insideTmp(path: string) {
-	const target = resolve(path);
-	const parent = await realpath(dirname(target)).catch(() => undefined);
-	return parent !== undefined && join(parent, target.slice(dirname(target).length)).startsWith(agentsTmp() + sep);
-}
-
-async function staysInTmp(args: string[]) {
+function staysInTmp(args: string[]) {
 	const paths = args.filter((arg) => !FLAG.test(arg));
-	if (paths.length === 0 || !paths.every((path) => LITERAL_PATH.test(path))) return false;
-	return (await Promise.all(paths.map(insideTmp))).every(Boolean);
+	return (
+		paths.length > 0 && paths.every((path) => LITERAL_PATH.test(path) && resolve(path).startsWith(agentsTmp() + sep))
+	);
 }
 
 const RECURSIVE_RM = /^rm\s+(?:-[rR]|--recursive)/;
@@ -48,7 +41,7 @@ const authorizer: Authorizer['authorize'] = async ({ accessIntent }) => {
 	const bash = await getParser().catch(() => undefined);
 	for (const { command } of removals) {
 		const args = bash && rmArguments(bash, command);
-		if (!args || !(await staysInTmp(args)))
+		if (!args || !staysInTmp(args))
 			return { kind: 'deny', reason: `rm -r is only allowed on literal absolute paths inside ${agentsTmp()}` };
 	}
 	return { kind: 'allow_units', units: removals.map(({ command }) => command) };

@@ -99,7 +99,7 @@ Memory comes from `pi-hermes-memory`, under `~/.pi/agent/pi-hermes-memory`: `MEM
 
 `hermes-memory-config.json` turns off what pi-hermes would otherwise call a model for on its own: the background review every 10 turns, the flush on session shutdown, and correction detection. The flush before compaction stays on, since compaction loses the prompt cache anyway and that flush is what carries open work forward; consolidation also stays, since it only runs when a memory file passes its character cap.
 
-Open items live in `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine. The package comes before `pi-ide` and `rpiv-args` in `packages`: those return a whole prompt, and pi drops a section added after that. `/context-include:status` shows what was included, and what `contextInclude.allowedRoots` kept out.
+Open items live in `~/.pi/agent/includes/scratchpad.md`, kept out of this repository and pulled into the prompt by the `@` line in `home/.pi/agent/AGENTS.md` (`@d3ara1n/pi-context-include`). A missing file is skipped, so a fresh checkout is fine. `pi-ide` and `pi-agents-local-md` come last in `packages`: each returns a whole prompt, and pi drops any section added after that, this one included (ldelossa/pi-ide#6). `/context-include:status` shows what was included, but not whether a later package dropped it.
 
 What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by every project.
 

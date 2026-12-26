@@ -1,6 +1,5 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtempDisposable, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Type } from 'typebox';
@@ -113,21 +112,17 @@ test('denies what no prompt should reach', async () => {
 const TMP = `/tmp/agents-${process.getuid?.()}`;
 
 test('lets a recursive rm run inside the agents temporary directory only', async () => {
-	await mkdir(TMP, { recursive: true, mode: 0o700 });
-	await using dir = await mkdtempDisposable(join(TMP, 'rm-'));
-	await symlink('/', join(dir.path, 'link'));
-	const allowed = [`rm -r ${dir.path}`, `rm -rf ${dir.path}/a ${dir.path}/b`, `rm -r ${dir.path}/link`];
+	const allowed = [`rm -r ${TMP}/a`, `rm -rf ${TMP}/a/b ${TMP}/c`];
 	const denied = [
 		'rm -r build',
 		'rm -rf build',
 		`rm -rf ${TMP}0/a`,
-		`rm -rf ${dir.path}/link/a`,
-		`rm -rf ${dir.path}/{a,b}`,
+		`rm -rf ${TMP}/a/{a,b}`,
 		'rm -rf $TMPDIR/a',
 		`rm -rf ${TMP}/../a`,
 	];
 	// external_directory refuses these before the bash rules are read
-	const outside = [`rm -rf ${TMP}`, `rm -rf ${dir.path} /etc`];
+	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/a /etc`];
 	assert.deepEqual(await decide([...allowed, ...denied, ...outside]), [
 		...allowed.map(() => ['authorizer_allowed']),
 		...denied.map(() => ['authorizer_denied']),

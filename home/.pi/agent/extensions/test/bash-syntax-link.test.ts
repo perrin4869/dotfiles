@@ -130,16 +130,18 @@ for (const command of [
 
 test('registers the link once for every prompt of a session', async () => {
 	using restoreEnv = overrideEnv({ PI_CODING_AGENT_DIR: AGENT_DIR });
-	// the registry throws on a second link under the same name, which the harness reports as a failed handler
-	await using harness = await startSession({ extensions: [permissionSystem, extension('bash-syntax-link')] });
+	// the registry throws on a second link under the same name, which pi reports
+	const onError = mock.fn<NonNullable<BindOptions['onError']>>();
+	await using harness = await startSession({ extensions: [permissionSystem, extension('bash-syntax-link')], onError });
 	for (let prompt = 0; prompt < 2; prompt++) {
 		harness.respond(fauxAssistantMessage('done'));
 		await harness.session.prompt('go');
 	}
+	assert.equal(onError.mock.callCount(), 0);
 });
 
-// how the link's registration failed without a running pi-permission-system, if it did
-async function registrationErrors(factories: ExtensionFactory[]) {
+// the errors pi reports in a session where pi-permission-system does not run
+async function errorsWith(factories: ExtensionFactory[]) {
 	const onError = mock.fn<NonNullable<BindOptions['onError']>>();
 	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], factories, onError });
 	harness.respond(fauxAssistantMessage('ok'));
@@ -147,13 +149,15 @@ async function registrationErrors(factories: ExtensionFactory[]) {
 	return onError.mock.calls.map((call) => call.arguments[0].error);
 }
 
-test('does nothing in a project that leaves pi-permission-system out', async () => {
-	assert.deepEqual(await registrationErrors([]), []);
+test('stays quiet in a project that leaves pi-permission-system out', async () => {
+	assert.deepEqual(await errorsWith([]), []);
 });
 
-test('fails when pi-permission-system is loaded but published no service', async () => {
-	const errors = await registrationErrors([
-		(pi) => pi.registerCommand('permission-system:rules', { handler: () => Promise.resolve() }),
+test('fails when pi-permission-system is ready without a service', async () => {
+	const errors = await errorsWith([
+		(pi) => {
+			pi.on('session_start', () => pi.events.emit('permissions:ready', { sessionId: 'unpublished' }));
+		},
 	]);
-	assert.match(errors.join('\n'), /^bash-syntax: .*published no service/);
+	assert.deepEqual(errors, ['bash-syntax: pi-permission-system published no service']);
 });

@@ -130,7 +130,7 @@ The package's own output compaction is off, in `home/.pi/agent/extensions/pi-rtk
 
 `pi-sandbox` runs the `bash` tool under bubblewrap. The global rules are in `home/.pi/agent/sandbox.json`.
 
-Of `/tmp`, sandboxed commands, `write` and `edit` can only write to `/tmp/agents-<uid>`. `extensions/session-tmpdir.ts` points `$TMPDIR` at `session-<id>` inside it, one directory per session, shared with its subagents. That keeps scratch files sorted, not isolated: a session can still write to another's directory. An empty one goes when the session ends; anything else stays until you delete it.
+Of `/tmp`, sandboxed commands, `write` and `edit` can only write to `/tmp/agents-<uid>`. `shellCommandPrefix` in `settings.json` points `$TMPDIR` at `session-<id>` inside it before each `bash` command, so every session and subagent has a directory of its own. That keeps scratch files sorted, not isolated: a session can still write to another's directory. Nothing deletes them. `!` commands get no session id from pi, so they keep the default `$TMPDIR`.
 
 The runtime makes `/tmp/agents-<uid>` writable for `bash` by itself. The `/tmp/agents-*/**` entry is for `write` and `edit`, and is why pi warns at startup that `bash` ignores glob patterns.
 

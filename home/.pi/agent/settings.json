@@ -42,6 +42,7 @@
     "npm:@foxfirecodes/pi-agents-local-md@0.1.4",
     "npm:pi-autoname@0.7.8"
   ],
+  "shellCommandPrefix": "if [ -n \"${PI_SESSION_ID:-}\" ]; then export TMPDIR=\"/tmp/agents-$UID/session-$PI_SESSION_ID\"; mkdir -p -m 700 \"$TMPDIR\"; fi",
   "theme": "gruvbox-dark",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access@0.46.0\",\"scope\":\"user\"}": "0.46.0",

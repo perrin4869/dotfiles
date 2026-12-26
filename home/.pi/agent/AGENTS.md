@@ -25,8 +25,8 @@ Things to fix later live in a file of my own, outside the repository, and inject
 
 # Temporary files
 
-- Scratch files go under `$TMPDIR`, never directly in `/tmp`. It is the session's own directory, `/tmp/agents-<uid>/session-<id>`, so names need no random part: use a subdirectory named after the task, such as `$TMPDIR/pi-sandbox-pr`. Subagents share it, so give each its own.
-- File tools do not expand variables, so pass them the full path.
+- Scratch files go under `$TMPDIR`, never directly in `/tmp`. It is the session's own directory, `/tmp/agents-<uid>/session-<id>`, so names need no random part: use a subdirectory named after the task, such as `$TMPDIR/pi-sandbox-pr`.
+- `$TMPDIR` is only set in `bash`, and file tools do not expand variables, so pass them the full path.
 
 # sudo
 

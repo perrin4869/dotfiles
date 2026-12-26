@@ -12,7 +12,6 @@
     "npm:pi-claude-native@0.10.4",
     "npm:@jordyvanvorselen/pi-claude-hooks@0.1.2",
     "npm:pi-web-access@0.49.0",
-    "npm:@ldelossa/pi-ide@0.7.0",
     "npm:pi-subagents@0.91.0",
     "npm:@narumitw/pi-plan-mode@0.68.0",
     "npm:cc-safety-net@2.11.1",
@@ -38,8 +37,9 @@
     "npm:pi-ollama-cloud@0.13.1",
     "npm:pi-tidy@0.15.1",
     "npm:pi-rtk-optimizer@0.9.0",
-    "npm:@foxfirecodes/pi-agents-local-md@0.1.4",
-    "npm:pi-autoname@0.7.8"
+    "npm:pi-autoname@0.7.8",
+    "npm:@ldelossa/pi-ide@0.7.0",
+    "npm:@foxfirecodes/pi-agents-local-md@0.1.4"
   ],
   "theme": "gruvbox-dark",
   "extensionChangelogVersions": {

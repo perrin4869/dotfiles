@@ -1,11 +1,12 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
+import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { mock, test } from 'node:test';
 import { Type } from 'typebox';
 import { Value } from 'typebox/value';
 import { overrideEnv } from '#lib/env';
-import { extension, type NotifyListener, packageExtension, startSession } from './harness.ts';
+import { type BindOptions, extension, packageExtension, startSession } from './harness.ts';
 
 const permissionSystem = await packageExtension('@gotgenes/pi-permission-system');
 
@@ -129,22 +130,34 @@ for (const command of [
 
 test('registers the link once for every prompt of a session', async () => {
 	using restoreEnv = overrideEnv({ PI_CODING_AGENT_DIR: AGENT_DIR });
-	// the registry throws on a second link under the same name, which the harness reports as a failed handler
-	await using harness = await startSession({ extensions: [permissionSystem, extension('bash-syntax-link')] });
+	// the registry throws on a second link under the same name, which pi reports
+	const onError = mock.fn<NonNullable<BindOptions['onError']>>();
+	await using harness = await startSession({ extensions: [permissionSystem, extension('bash-syntax-link')], onError });
 	for (let prompt = 0; prompt < 2; prompt++) {
 		harness.respond(fauxAssistantMessage('done'));
 		await harness.session.prompt('go');
 	}
+	assert.equal(onError.mock.callCount(), 0);
 });
 
-test('says so when pi-permission-system published no service', async () => {
-	const notify = mock.fn<NotifyListener>();
-	// the link alone: no extension publishes a service, so nothing registers it
-	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], ui: { notify } });
+// the errors pi reports in a session where pi-permission-system does not run
+async function errorsWith(factories: ExtensionFactory[]) {
+	const onError = mock.fn<NonNullable<BindOptions['onError']>>();
+	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], factories, onError });
 	harness.respond(fauxAssistantMessage('ok'));
 	await harness.session.prompt('go');
-	assert.deepEqual(
-		notify.mock.calls.map((call) => call.arguments),
-		[['bash-syntax: pi-permission-system published no service, so the link is not registered', 'warning']],
-	);
+	return onError.mock.calls.map((call) => call.arguments[0].error);
+}
+
+test('stays quiet in a project that leaves pi-permission-system out', async () => {
+	assert.deepEqual(await errorsWith([]), []);
+});
+
+test('fails when pi-permission-system is ready without a service', async () => {
+	const errors = await errorsWith([
+		(pi) => {
+			pi.on('session_start', () => pi.events.emit('permissions:ready', { sessionId: 'unpublished' }));
+		},
+	]);
+	assert.deepEqual(errors, ['bash-syntax: pi-permission-system published no service']);
 });

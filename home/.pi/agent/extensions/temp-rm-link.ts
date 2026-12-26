@@ -1,24 +1,24 @@
 import type { Authorizer } from '@gotgenes/pi-permission-system';
-import { resolve, sep } from 'node:path';
+import { isAbsolute, resolve, sep } from 'node:path';
 import { getuid } from 'node:process';
+import { parseArgs } from 'node:util';
 import { authorizerLink } from '#lib/authorizer-link';
 
 // An authorizer link for pi-permission-system: allows a recursive rm inside the agents' temporary directory and denies
 // it anywhere else. A link and not a pattern, since patterns expand no uid and a `*` in one also matches `..`.
 const agentsTmp = () => `/tmp/agents-${getuid!()}`;
 
-const FLAG = /^-(?:[a-zA-Z]+|-[a-z-]+)$/;
-// an absolute path the shell passes on as written: no glob, brace, expansion, quote or escape
-const LITERAL_PATH = /^\/[\w./+@%,:=-]+$/;
+// words the shell passes on as written: no quote, escape, expansion, glob or operator
+const PLAIN = /^[\w\s./+@%,:=-]+$/;
 
-// every word is plain, so splitting on whitespace reads the command as the shell does
 function staysInTmp(command: string) {
-	const paths = command
-		.split(/\s+/)
-		.slice(1)
-		.filter((word) => !FLAG.test(word));
+	const [, ...args] = command.split(/\s+/);
+	// no rm option takes a separate value, so every positional is a path
+	const { positionals } = parseArgs({ args, strict: false, allowPositionals: true });
 	return (
-		paths.length > 0 && paths.every((path) => LITERAL_PATH.test(path) && resolve(path).startsWith(agentsTmp() + sep))
+		PLAIN.test(command) &&
+		positionals.length > 0 &&
+		positionals.every((path) => isAbsolute(path) && resolve(path).startsWith(agentsTmp() + sep))
 	);
 }
 

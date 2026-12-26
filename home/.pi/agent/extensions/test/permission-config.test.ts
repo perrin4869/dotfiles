@@ -1,6 +1,6 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { getuid } from 'node:process';
 import { test } from 'node:test';
 import { Type } from 'typebox';
@@ -113,7 +113,7 @@ test('denies what no prompt should reach', async () => {
 const TMP = `/tmp/agents-${getuid!()}`;
 
 test('lets a recursive rm run inside the agents temporary directory only', async () => {
-	const allowed = [`rm -r ${TMP}/a`, `rm -rf ${TMP}/a/b ${TMP}/c`];
+	const allowed = [`rm -r ${TMP}/a`, `rm -rf ${TMP}/a/b ${TMP}/c`, `rm -r --interactive=never -- ${TMP}/a`];
 	const denied = [
 		'rm -r build',
 		'rm -rf build',
@@ -124,6 +124,10 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		`rm -rf ${TMP}/a\\ /b`,
 		`rm -rf ${TMP}/$(id)`,
 		'rm -r',
+		`rm -r ${TMP}/a -- -build`,
+		// inside it from here, but the command may have changed directory
+		`rm -r ${relative('', `${TMP}/a`)}`,
+		`rm -r --force build ${TMP}/a`,
 		`rm -rf ${TMP}/../a`,
 	];
 	// external_directory refuses these before the bash rules are read

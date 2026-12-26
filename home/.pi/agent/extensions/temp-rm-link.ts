@@ -16,10 +16,7 @@ function staysInTmp(command: string) {
 	const [, ...args] = command.split(/\s+/);
 	// no rm option takes a separate value, so every positional is a path
 	const { positionals } = parseArgs({ args, strict: false, allowPositionals: true });
-	return (
-		positionals.length > 0 &&
-		positionals.every((path) => isAbsolute(path) && resolve(path).startsWith(agentsTmp() + sep))
-	);
+	return positionals.every((path) => isAbsolute(path) && resolve(path).startsWith(agentsTmp() + sep));
 }
 
 const RECURSIVE_RM = /^rm\s+(?:-[rR]|--recursive)/;

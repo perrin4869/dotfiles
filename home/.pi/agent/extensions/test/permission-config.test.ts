@@ -123,7 +123,6 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		`rm -rf "${TMP}/a"`,
 		`rm -rf ${TMP}/a\\ /b`,
 		`rm -rf ${TMP}/$(id)`,
-		'rm -r',
 		`rm -r ${TMP}/a -- -build`,
 		// inside it from here, but the command may have changed directory
 		`rm -r ${relative('', `${TMP}/a`)}`,

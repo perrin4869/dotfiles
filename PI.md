@@ -119,7 +119,7 @@ What memory may store is in `home/.pi/agent/AGENTS.md`. Memory is shared by ever
 
 The package's own output compaction is off, in `home/.pi/agent/extensions/pi-rtk-optimizer/config.json`. Left on, it reads the long `git status` format as one conflict with no file names, reduces a failing `npm test` to its counts without the test name or the actual and expected values, and cuts output at 12,000 characters mid-hunk.
 
-`extensions/git-plain-diff.ts` unsets `GIT_EXTERNAL_DIFF` when pi starts, so the `git` it runs prints unified diffs. The shells and `.xprofile` set that variable to `difft`, whose side-by-side output `rtk git diff` cannot parse: it prints the stat and drops every hunk. It is a variable and not `diff.external` in git's config because git has no way to unset that one: an empty value fails with `cannot run`.
+`extensions/git-plain-diff.ts` unsets `GIT_EXTERNAL_DIFF` when pi starts, so the `git` it runs prints unified diffs. `.zshrc` and `.bashrc` set that variable to `difft`, whose side-by-side output `rtk git diff` cannot parse: it prints the stat and drops every hunk. It is a variable and not `diff.external` in git's config because git has no way to unset that one: an empty value fails with `cannot run`.
 
 `ls`, `grep`, `rg` and `find` stay unrewritten (`exclude_commands` in `home/.config/rtk/config.toml`): rtk drops owners and dates from `ls`, and cuts long match and file lists. `suppress_hook_warning` keeps rtk's "no hook installed" line, which is about its own shell hooks, out of command output. Both settings apply only because `sandbox.json` lets the sandbox read `~/.config/rtk`; without it rtk falls back to its defaults.
 

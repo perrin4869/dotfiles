@@ -115,7 +115,7 @@ const TMP = `/tmp/agents-${process.getuid?.()}`;
 test('lets a recursive rm run inside the agents temporary directory only', async () => {
 	await mkdir(TMP, { recursive: true, mode: 0o700 });
 	await using dir = await mkdtempDisposable(join(TMP, 'rm-'));
-	await symlink(import.meta.dirname, join(dir.path, 'link'));
+	await symlink('/', join(dir.path, 'link'));
 	const allowed = [`rm -r ${dir.path}`, `rm -rf ${dir.path}/a ${dir.path}/b`, `rm -r ${dir.path}/link`];
 	const denied = [
 		'rm -r build',

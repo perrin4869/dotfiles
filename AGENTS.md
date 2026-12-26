@@ -12,6 +12,7 @@ Coding standards for this repo. They apply to code and tests alike.
 - Name a repeated expression with a helper instead of repeating it.
 - Apply a stated preference everywhere it fits, not only where it was raised.
 - Never hardcode this repo's checkout path or assume `$HOME`'s layout; derive it at runtime or leave it to the user.
+- Before changing anything under `home/.pi`, read `PI.md`: it explains what each setting is for. Update it in the same change.
 
 ## Comments
 

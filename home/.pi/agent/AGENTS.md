@@ -23,6 +23,11 @@ Things to fix later live in a file of my own, outside the repository, and inject
 
 @~/.pi/agent/includes/scratchpad.md
 
+# Temporary files
+
+- Scratch files go in `/tmp/agents-$UID/session-$PI_SESSION_ID/<task>`, never directly in `/tmp`. Name `<task>` after the work, such as `pi-sandbox-pr`.
+- Both variables are only set in `bash`, so give file tools the full path.
+
 # sudo
 
 - `sudo` cannot run while the sandbox is on: commands run with `no new privileges`, so sudo never gets root. If a task needs it, ask me to turn the sandbox off (`/sandbox-disable`), run the command, and ask me to turn it back on (`/sandbox-enable`).

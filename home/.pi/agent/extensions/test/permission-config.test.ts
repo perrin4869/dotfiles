@@ -1,6 +1,6 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { getuid } from 'node:process';
 import { test } from 'node:test';
 import { Type } from 'typebox';
@@ -112,11 +112,30 @@ test('denies what no prompt should reach', async () => {
 
 const TMP = `/tmp/agents-${getuid!()}`;
 
+test('lets an rm that is not recursive run, whatever its dashes', async () => {
+	const commands = ['rm -f a', 'rm my-file', 'rm -f "$file"', 'rm -- -r'];
+	assert.deepEqual(
+		await decide(commands),
+		commands.map(() => ['authorizer_allowed']),
+	);
+});
+
 test('lets a recursive rm run inside the agents temporary directory only', async () => {
-	const allowed = [`rm -r ${TMP}/a`, `rm -rf ${TMP}/a/b ${TMP}/c`, `rm -r --interactive=never -- ${TMP}/a`];
+	const allowed = [
+		`rm -r ${TMP}/a`,
+		`rm -rf ${TMP}/a/b ${TMP}/c`,
+		`rm -r --interactive=never -- ${TMP}/a`,
+		`rm -fr ${TMP}/a`,
+	];
 	const denied = [
 		'rm -r build',
 		'rm -rf build',
+		'rm -fr build',
+		'rm -f -r build',
+		'rm -vR build',
+		'rm build -r',
+		'rm --recurs build',
+		'rm a && rm -fr build',
 		`rm -rf ${TMP}0/a`,
 		`rm -rf ${TMP}/a/{a,b}`,
 		'rm -rf $TMPDIR/a',
@@ -124,8 +143,8 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		`rm -rf ${TMP}/a\\ /b`,
 		`rm -rf ${TMP}/$(id)`,
 		`rm -r ${TMP}/a -- -build`,
-		// inside it from here, but the command may have changed directory
-		`rm -r ${relative('', `${TMP}/a`)}`,
+		// reaches it from any directory this deep, but the command may have changed to another
+		`rm -r ${'../'.repeat(20)}${TMP.slice(1)}/a`,
 		`rm -r --force build ${TMP}/a`,
 		`rm -rf ${TMP}/../a`,
 		`rm -rf ${TMP}/`,

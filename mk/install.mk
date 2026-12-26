@@ -134,4 +134,4 @@ prepare: pre_commit
 	pre-commit install
 
 .PHONY: install
-install: home fonts dconf cron
+install: home fonts dconf cron clipboard-keep

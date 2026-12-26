@@ -120,6 +120,10 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		`rm -rf ${TMP}0/a`,
 		`rm -rf ${TMP}/a/{a,b}`,
 		'rm -rf $TMPDIR/a',
+		`rm -rf "${TMP}/a"`,
+		`rm -rf ${TMP}/a\\ /b`,
+		`rm -rf ${TMP}/$(id)`,
+		'rm -r',
 		`rm -rf ${TMP}/../a`,
 	];
 	// external_directory refuses these before the bash rules are read

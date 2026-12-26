@@ -1,9 +1,7 @@
 import type { Authorizer } from '@gotgenes/pi-permission-system';
 import { resolve, sep } from 'node:path';
 import { getuid } from 'node:process';
-import type { Parser } from 'web-tree-sitter';
 import { authorizerLink } from '#lib/authorizer-link';
-import { getParser } from '#lib/tree-sitter';
 
 // An authorizer link for pi-permission-system: allows a recursive rm inside the agents' temporary directory and denies
 // it anywhere else. A link and not a pattern, since patterns expand no uid and a `*` in one also matches `..`.
@@ -13,19 +11,12 @@ const FLAG = /^-(?:[a-zA-Z]+|-[a-z-]+)$/;
 // an absolute path the shell passes on as written: no glob, brace, expansion, quote or escape
 const LITERAL_PATH = /^\/[\w./+@%,:=-]+$/;
 
-// the arguments of a unit that is one plain rm command
-function rmArguments(parser: Parser, unit: string): string[] | undefined {
-	using trees = new DisposableStack();
-	const root = trees.adopt(parser.parse(unit), (parsed) => parsed?.delete())?.rootNode;
-	if (root === undefined || root.hasError || root.namedChildren.length !== 1) return undefined;
-	const command = root.namedChildren[0];
-	if (command?.type !== 'command') return undefined;
-	const [name, ...args] = command.namedChildren;
-	return name?.text === 'rm' ? args.map((arg) => arg.text) : undefined;
-}
-
-function staysInTmp(args: string[]) {
-	const paths = args.filter((arg) => !FLAG.test(arg));
+// every word is plain, so splitting on whitespace reads the command as the shell does
+function staysInTmp(command: string) {
+	const paths = command
+		.split(/\s+/)
+		.slice(1)
+		.filter((word) => !FLAG.test(word));
 	return (
 		paths.length > 0 && paths.every((path) => LITERAL_PATH.test(path) && resolve(path).startsWith(agentsTmp() + sep))
 	);
@@ -37,12 +28,8 @@ const authorizer: Authorizer['authorize'] = async ({ accessIntent }) => {
 	if (accessIntent?.surface !== 'bash') return { kind: 'defer' };
 	const removals = (accessIntent.askingUnits ?? []).filter(({ command }) => RECURSIVE_RM.test(command));
 	if (removals.length === 0) return { kind: 'defer' };
-	const bash = await getParser();
-	for (const { command } of removals) {
-		const args = rmArguments(bash, command);
-		if (!args || !staysInTmp(args))
-			return { kind: 'deny', reason: `rm -r is only allowed on literal absolute paths inside ${agentsTmp()}` };
-	}
+	if (!removals.every(({ command }) => staysInTmp(command)))
+		return { kind: 'deny', reason: `rm -r is only allowed on literal absolute paths inside ${agentsTmp()}` };
 	return { kind: 'allow_units', units: removals.map(({ command }) => command) };
 };
 

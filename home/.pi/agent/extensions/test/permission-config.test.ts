@@ -1,6 +1,7 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { getuid } from 'node:process';
 import { test } from 'node:test';
 import { Type } from 'typebox';
 import { Value } from 'typebox/value';
@@ -109,7 +110,7 @@ test('denies what no prompt should reach', async () => {
 	);
 });
 
-const TMP = `/tmp/agents-${process.getuid?.()}`;
+const TMP = `/tmp/agents-${getuid!()}`;
 
 test('lets a recursive rm run inside the agents temporary directory only', async () => {
 	const allowed = [`rm -r ${TMP}/a`, `rm -rf ${TMP}/a/b ${TMP}/c`];

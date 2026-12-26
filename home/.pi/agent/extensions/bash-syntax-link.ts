@@ -23,13 +23,12 @@
 
 import type { Authorizer } from '@gotgenes/pi-permission-system';
 import type { Node, Parser } from 'web-tree-sitter';
-import { scoped } from '#lib/session-scope';
+import { authorizerLink } from '#lib/authorizer-link';
 import { getParser } from '#lib/tree-sitter';
 
 // An authorizer link for pi-permission-system: allows a bash ask when every unit still asking is shell syntax that
 // runs no program itself. Commands nested in those units are units of their own, so one still asking keeps the ask.
 // Enable with `"authorizerChain": ["bash-syntax"]` in pi-permission-system's config.json.
-const LINK = 'bash-syntax';
 
 // statements that run only the commands inside them, which pi-permission-system gates as units of their own
 const COMPOUND = new Set([
@@ -138,42 +137,15 @@ function unitRunsNoProgram(parser: Parser, unit: string) {
 const DEFER = { kind: 'defer' } as const;
 
 // path and external_directory asks are left to the user; pi-permission-system would not honor an allow there anyway
-const authorizer: Authorizer['authorize'] = async ({ accessIntent }, _query, log) => {
+const authorizer: Authorizer['authorize'] = async ({ accessIntent }) => {
 	if (accessIntent?.surface !== 'bash') return DEFER;
 	const units = accessIntent.askingUnits;
 	if (!units?.length) return DEFER;
-	// a link that throws is a gate_error, which blocks the call, so a grammar that will not load asks instead
-	const bash = await getParser().catch((error: unknown) => {
-		log.review('bash_syntax_grammar_unavailable', { error: String(error) });
-		return undefined;
-	});
-	if (!bash) return DEFER;
+	const bash = await getParser();
 	const syntax = units.filter(({ command }) => unitRunsNoProgram(bash, command)).map(({ command }) => command);
 	if (syntax.length === units.length) return { kind: 'allow' };
 	// naming the settled units leaves the prompt about the command that still asks, instead of about the assignment
 	return syntax.length > 0 ? { kind: 'allow_units', units: syntax } : DEFER;
 };
 
-export default scoped((pi, scope) => {
-	let warned = false;
-
-	// every extension has had its session_start by now, so the service is published and no tool can have asked yet
-	const stop = pi.on('before_agent_start', async (_event, ctx) => {
-		// staying quiet about a link that never registered is what made one look like it worked
-		const warn = (why: string) => {
-			if (warned) return;
-			warned = true;
-			ctx.ui.notify(`bash-syntax: ${why}, so the link is not registered`, 'warning');
-		};
-		const service = await import('@gotgenes/pi-permission-system')
-			.then(({ getPermissionsService }) => getPermissionsService(ctx.sessionManager.getSessionId()))
-			.catch(() => undefined);
-		if (!service) {
-			warn('pi-permission-system published no service');
-			return;
-		}
-		scope.defer(service.registerAuthorizer(LINK, authorizer));
-		// registered for the rest of the session
-		stop();
-	});
-});
+export default authorizerLink('bash-syntax', authorizer);

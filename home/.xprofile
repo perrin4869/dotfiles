@@ -21,6 +21,8 @@ export FILE="${FILE:-filemanager}"
 export MENU="${MENU:-menu}"
 export BROWSER="${BROWSER:-browser}"
 export EDITOR="${EDITOR:-editor}"
+# for programs started outside a shell; not diff.external in git's config, which pi could not unset
+export GIT_EXTERNAL_DIFF=difft
 
 if [[ -z ${IM+x} ]]; then
   if have fcitx5 || have fcitx; then

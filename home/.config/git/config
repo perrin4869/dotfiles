@@ -5,7 +5,7 @@
 [commit]
   gpgsign = true
 [diff]
-  external = difft
+  # difft is set by GIT_EXTERNAL_DIFF in .zshrc, .bashrc and .xprofile: pi has to turn it off, and diff.external cannot be unset
   tool = vimdiff
 [difftool]
   prompt = false

@@ -14,6 +14,8 @@ repos:
         entry: shellcheck
         language: system
         types: [shell]
+        # shellcheck cannot parse zsh
+        exclude_types: [zsh]
         exclude: ^home/\.(git_ps1|git-completion)\.bash$
       - id: actionlint
         name: actionlint

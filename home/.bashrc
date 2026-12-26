@@ -1,8 +1,12 @@
+# shellcheck shell=bash disable=SC1090
 # enable colors in less
 # -R or --RAW-CONTROL-CHARS
 export LESS=-R
 
 # git related config
+# not diff.external in git's config, which pi could not unset
+export GIT_EXTERNAL_DIFF=difft
+
 if [ -f ~/.git-completion.bash ]; then
 . ~/.git-completion.bash
 

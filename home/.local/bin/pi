@@ -1,1 +1,4 @@
-../../../vendor/pi/pi
+#!/bin/sh
+# pi names its docs in the prompt by its package directory, which defaults to its binary's path with links resolved
+export PI_PACKAGE_DIR="$HOME/.local/share/pi"
+exec "$PI_PACKAGE_DIR/pi" "$@"

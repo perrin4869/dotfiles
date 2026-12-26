@@ -32,6 +32,7 @@
     "allowRead": [
       ".",
       "~/.local/bin/*",
+      "~/.local/share/pi",
       "~/.local/share/pipx",
       "~/.local/lib",
       "~/.config/git",

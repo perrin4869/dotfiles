@@ -1,6 +1,7 @@
 import { fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { getuid } from 'node:process';
 import { test } from 'node:test';
 import { Type } from 'typebox';
 import { Value } from 'typebox/value';
@@ -20,7 +21,7 @@ async function decide(commands: string[]) {
 	let asking: string[] = [];
 	using restoreEnv = overrideEnv({ PI_CODING_AGENT_DIR: AGENT_DIR });
 	await using harness = await startSession({
-		extensions: [permissionSystem, extension('bash-syntax-link')],
+		extensions: [permissionSystem, extension('bash-syntax-link'), extension('temp-rm-link')],
 		factories: [
 			(pi) => {
 				pi.events.on('permissions:decision', (event) => {
@@ -76,8 +77,6 @@ const UNDOABLE = [
 ];
 
 const FORBIDDEN = [
-	'rm -r build',
-	'rm -rf build',
 	'gh auth token',
 	'gh pr merge 7051 --squash',
 	'gh api graphql -f query=mutation{mergePullRequest(input:{pullRequestId:"PR_x"})}',
@@ -109,4 +108,34 @@ test('denies what no prompt should reach', async () => {
 		await decide(FORBIDDEN),
 		FORBIDDEN.map(() => ['policy_deny']),
 	);
+});
+
+const TMP = `/tmp/agents-${getuid!()}`;
+
+test('lets a recursive rm run inside the agents temporary directory only', async () => {
+	const allowed = [`rm -r ${TMP}/a`, `rm -rf ${TMP}/a/b ${TMP}/c`, `rm -r --interactive=never -- ${TMP}/a`];
+	const denied = [
+		'rm -r build',
+		'rm -rf build',
+		`rm -rf ${TMP}0/a`,
+		`rm -rf ${TMP}/a/{a,b}`,
+		'rm -rf $TMPDIR/a',
+		`rm -rf "${TMP}/a"`,
+		`rm -rf ${TMP}/a\\ /b`,
+		`rm -rf ${TMP}/$(id)`,
+		`rm -r ${TMP}/a -- -build`,
+		// inside it from here, but the command may have changed directory
+		`rm -r ${relative('', `${TMP}/a`)}`,
+		`rm -r --force build ${TMP}/a`,
+		`rm -rf ${TMP}/../a`,
+		`rm -rf ${TMP}/`,
+		`rm -rf ${TMP}/a/..`,
+	];
+	// external_directory refuses these before the bash rules are read
+	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/a /etc`];
+	assert.deepEqual(await decide([...allowed, ...denied, ...outside]), [
+		...allowed.map(() => ['authorizer_allowed']),
+		...denied.map(() => ['authorizer_denied']),
+		...outside.map(() => []),
+	]);
 });

@@ -5,7 +5,7 @@ import { mock, test } from 'node:test';
 import { Type } from 'typebox';
 import { Value } from 'typebox/value';
 import { overrideEnv } from '#lib/env';
-import { extension, type NotifyListener, packageExtension, startSession } from './harness.ts';
+import { type BindOptions, extension, packageExtension, startSession } from './harness.ts';
 
 const permissionSystem = await packageExtension('@gotgenes/pi-permission-system');
 
@@ -137,14 +137,11 @@ test('registers the link once for every prompt of a session', async () => {
 	}
 });
 
-test('says so when pi-permission-system published no service', async () => {
-	const notify = mock.fn<NotifyListener>();
-	// the link alone: no extension publishes a service, so nothing registers it
-	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], ui: { notify } });
+test('fails when pi-permission-system published no service', async () => {
+	const onError = mock.fn<NonNullable<BindOptions['onError']>>();
+	// the link alone: no extension publishes a service, so nothing can register it
+	await using harness = await startSession({ extensions: [extension('bash-syntax-link')], onError });
 	harness.respond(fauxAssistantMessage('ok'));
 	await harness.session.prompt('go');
-	assert.deepEqual(
-		notify.mock.calls.map((call) => call.arguments),
-		[['bash-syntax: pi-permission-system published no service, so the link is not registered', 'warning']],
-	);
+	assert.match(onError.mock.calls.map((call) => call.arguments[0].error).join('\n'), /^bash-syntax: .*not running/);
 });

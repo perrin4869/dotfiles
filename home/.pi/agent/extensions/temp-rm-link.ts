@@ -25,9 +25,9 @@ const authorizer: Authorizer['authorize'] = async ({ accessIntent }) => {
 	if (accessIntent?.surface !== 'bash') return { kind: 'defer' };
 	const removals = (accessIntent.askingUnits ?? []).filter(({ command }) => RECURSIVE_RM.test(command));
 	if (removals.length === 0) return { kind: 'defer' };
-	if (removals.some(({ command }) => !staysInTmp(command)))
-		return { kind: 'deny', reason: `rm -r is only allowed on literal absolute paths inside ${agentsTmp()}` };
-	return { kind: 'allow_units', units: removals.map(({ command }) => command) };
+	return removals.some(({ command }) => !staysInTmp(command))
+		? { kind: 'deny', reason: `rm -r is only allowed on literal absolute paths inside ${agentsTmp()}` }
+		: { kind: 'allow_units', units: removals.map(({ command }) => command) };
 };
 
 export default authorizerLink('temp-rm', authorizer);

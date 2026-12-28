@@ -1,7 +1,7 @@
 {
   "skills": {
     "handoff": {
-      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
       "ref": "main",
       "skillPath": "skills/productivity/handoff/SKILL.md",

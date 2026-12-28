@@ -146,12 +146,11 @@ test('lets a recursive rm run inside the agents temporary directory only', async
 		// reaches it from any directory this deep, but the command may have changed to another
 		`rm -r ${'../'.repeat(20)}${TMP.slice(1)}/a`,
 		`rm -r --force build ${TMP}/a`,
-		`rm -rf ${TMP}/../a`,
+		`rm -rf ${TMP}/../agents-other/a`,
 		`rm -rf ${TMP}/`,
-		`rm -rf ${TMP}/a/..`,
 	];
 	// external_directory refuses these before the bash rules are read
-	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/a /etc`];
+	const outside = [`rm -rf ${TMP}`, `rm -rf ${TMP}/a /etc`, `rm -rf ${TMP}/../a`, `rm -rf ${TMP}/a/..`];
 	assert.deepEqual(await decide([...allowed, ...denied, ...outside]), [
 		...allowed.map(() => ['authorizer_allowed']),
 		...denied.map(() => ['authorizer_denied']),

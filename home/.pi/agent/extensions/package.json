@@ -16,7 +16,7 @@
     "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "@gotgenes/pi-permission-system": "58.1.0",
+    "@gotgenes/pi-permission-system": "58.1.1",
     "tree-sitter-bash": "0.25.1",
     "web-tree-sitter": "0.27.3"
   },

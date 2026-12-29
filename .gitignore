@@ -111,6 +111,8 @@ tmp_bench.log
 
 # restored from home/skills-lock.json by `make skills`
 home/.agents/skills/*
+# ...except the ones written here, which are stowed rather than installed.
+!home/.agents/skills/magnifying-glass/
 
 home/.claude/*
 !home/.claude/CLAUDE.md

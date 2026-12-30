@@ -1,4 +1,5 @@
 return {
+	---@type lspconfig.settings.cssls
 	settings = {
 		css = {
 			validate = false,

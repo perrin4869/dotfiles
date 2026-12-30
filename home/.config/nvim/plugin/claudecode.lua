@@ -65,6 +65,9 @@ require('restore').add_buf_match(require('restore').terminal('claude'), function
 	vim.cmd.ClaudeCodeOpen()
 end)
 
+-- the claude terminal is not a file on disk
+require('nofile').add_ft('claudecode')
+
 -- <C-o> is kept as plain exit-to-Normal-mode (e.g. to paste register contents),
 -- so use a separate key to leave the claude terminal and refocus the
 -- previous window in one step

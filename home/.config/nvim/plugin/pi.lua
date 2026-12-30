@@ -36,6 +36,9 @@ require('restore').add_buf_match(
 	end)
 )
 
+-- the pi terminal is not a file on disk
+require('nofile').add_ft('pi_terminal')
+
 local group = vim.api.nvim_create_augroup('pi_terminal_mappings', { clear = true })
 
 -- same as in the claude terminal: leave terminal mode and refocus the previous window in one step

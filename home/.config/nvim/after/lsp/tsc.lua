@@ -4,10 +4,6 @@ return {
 		['js/ts'] = {
 			-- each lens takes a line of its own, and most reference lenses say "0 references"
 			referencesCodeLens = { enabled = false },
-			implementationsCodeLens = {
-				showOnInterfaceMethods = false,
-				showOnAllClassMethods = false,
-			},
 		},
 	},
 }

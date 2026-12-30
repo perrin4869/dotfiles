@@ -65,7 +65,7 @@ yall.on_load('cmp', function()
 			{ name = 'emoji' },
 			{ name = 'spell' },
 			{ name = 'render-markdown' },
-			{ name = 'lazydev', group_index = 0 }, -- set group index to 0 to skip loading LuaLS completions
+			{ name = 'lazydev', group_index = 0 }, -- set group index to 0 to skip loading LSP completions
 		},
 		window = {
 			completion = window_config,

@@ -27,7 +27,11 @@ harder to read, do what reads better and say why.
   should leave the code clearer than it would be without it. Pulling a step into a function that names it can be worth
   it even with a single caller, when it lets the caller read as a short sequence of steps: a request handler that reads
   "parse the request, decide, reply" because the parsing loop lives in its own function. A function that only forwards
-  to another, or an object whose only job is carrying two values between two places, usually is not.
+  to another, or an object whose only job is carrying two values between two places, usually is
+  not. What earns a wrapper is how complicated the call it repeats is: options that are many and
+  specific, where forgetting one changes what the command does, so `rsync -a --checksum --delete`
+  spelled once as `mirror` keeps the content comparison and the deletion from being re-derived at
+  each call site, even a single one. A lone option, or a single argument, does not pay for the name.
 - **Keep only what has a reason.** Guards for states that cannot happen, resets nothing reads and options nobody sets cost
   attention and hide what matters. If the case is real, show it; otherwise leave the code out.
 - **Know rather than guess.** How a library, a protocol or a sandbox behaves is worth a small experiment before code, a

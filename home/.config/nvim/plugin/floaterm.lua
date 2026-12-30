@@ -13,6 +13,9 @@ yall.setup('floaterm', {
 	},
 })
 
+-- a floaterm buffer is a terminal, not a file on disk
+require('nofile').add_ft('Floaterm')
+
 local with = yall.with('floaterm')
 local map = require('map').create({
 	mode = { 'n', 't' },
